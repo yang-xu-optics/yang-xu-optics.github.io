@@ -4,7 +4,7 @@ title: About
 permalink: /about/
 redirect_from:
   - /about.html
-portrait: /images/ID.png
+portrait: /images/headshot.jpg
 focus: Ultrafast and integrated nonlinear optics, quantum imaging and AI for photonics.
 ---
 
