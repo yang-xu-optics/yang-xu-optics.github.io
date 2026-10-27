@@ -1,0 +1,35 @@
+---
+layout: page
+title: Kerr Comb Bench
+permalink: /tools/kerr-comb-bench/
+wide: true
+back:
+  url: /tools/
+  label: All tools
+eyebrow: Interactive simulator
+lede: A live Lugiato–Lefever simulation of a microring. Turn the knobs you have in the lab and watch the field inside the ring and the signals your instruments would record.
+description: Live Lugiato–Lefever simulation of a Kerr microring. Tune pump power, laser detuning, Q, coupling, dispersion and thermal drag, and watch Turing rolls, chaos and dissipative Kerr solitons form.
+---
+<div class="tool-bar">
+  <code class="eq">∂ψ/∂t = −(1+iζ₀)ψ + i d₂ ∂²ψ/∂θ² + i|ψ|²ψ + f</code>
+  <a class="btn ghost" href="{{ '/kerr-comb-bench/' | relative_url }}" target="_blank" rel="noopener">Open in a full window ↗</a>
+</div>
+
+<iframe id="bench" class="bench-frame" src="{{ '/kerr-comb-bench/?embed=1&theme=dark' | relative_url }}" title="Kerr Comb Bench simulator" loading="eager"></iframe>
+
+<script>
+// Size the frame to the simulator's content so the page scrolls as one document.
+(function () {
+  var frame = document.getElementById('bench');
+  function fit() {
+    try {
+      var body = frame.contentDocument && frame.contentDocument.body;
+      if (body) frame.style.height = Math.ceil(body.getBoundingClientRect().height) + 'px';
+    } catch (e) {}
+  }
+  frame.addEventListener('load', function () {
+    fit();
+    try { new ResizeObserver(fit).observe(frame.contentDocument.body); } catch (e) {}
+  });
+})();
+</script>

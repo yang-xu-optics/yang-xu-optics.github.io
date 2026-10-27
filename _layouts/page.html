@@ -1,0 +1,16 @@
+---
+layout: default
+---
+<main class="wrap{% if page.wide %} wide{% endif %}" id="main">
+  {%- if page.back %}
+  <a class="back" href="{{ page.back.url | relative_url }}">← {{ page.back.label }}</a>
+  {%- endif %}
+  <header class="masthead">
+    {%- if page.eyebrow %}<div class="eyebrow">{{ page.eyebrow }}</div>{% endif %}
+    <h1>{{ page.title }}</h1>
+    {%- if page.lede %}
+    <p>{{ page.lede | markdownify | remove: "<p>" | remove: "</p>" | strip }}</p>
+    {%- endif %}
+  </header>
+  {{ content }}
+</main>

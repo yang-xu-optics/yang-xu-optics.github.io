@@ -1,0 +1,69 @@
+# Research directions on the Research page.
+# `fig` picks the animated visual drawn by assets/js/visuals.js
+# (timegate, microring, learning, spdc, comb).
+
+- title: Ultrafast nonlinear optics
+  tag: Epsilon-near-zero time gating
+  fig: timegate
+  summary: >-
+    An intense femtosecond pulse can switch the optical response of an
+    epsilon-near-zero film, such as indium tin oxide, almost instantly. I use
+    this as an all-optical time gate that keeps the ballistic, image-bearing
+    light and rejects scattered light, carrying spatial information through
+    dynamic scattering media.
+  papers:
+    - title: Epsilon-near-zero time-gate for high-fidelity spatial information transfer through dynamic scattering media
+      venue: Nature Communications
+      year: 2026
+      url: https://www.nature.com/articles/s41467-026-71039-1
+    - title: Hybrid-supervised deep reconstruction from ENZ time-gated optical scattering-free for sensing applications
+      venue: "Light: Science & Applications"
+      year: 2026
+
+- title: Integrated nonlinear photonics
+  tag: Programmable photonic chips
+  fig: microring
+  summary: >-
+    On a chip, light can be confined tightly enough for nonlinear effects to
+    become strong, programmable and scalable. Microresonators that turn one
+    laser into a soliton frequency comb are one example. With Prof. Peter
+    McMahon's group I am exploring new applications of programmable integrated
+    nonlinear optics.
+  tool:
+    label: Try the Kerr Comb Bench
+    url: /tools/kerr-comb-bench/
+
+- title: AI for photonics
+  tag: Physics-guided learning
+  fig: learning
+  summary: >-
+    Physics-guided neural networks can learn high-dimensional quantum states
+    from few measurements and recover images from time-gated light. I build
+    models that combine what we know about the optics with what can be learned
+    from data.
+  papers:
+    - title: Learning high-dimensional quantum entanglement through physics-guided neural networks
+      venue: In preparation
+      year: 2026
+    - title: Hybrid-supervised deep reconstruction from ENZ time-gated optical scattering-free for sensing applications
+      venue: "Light: Science & Applications"
+      year: 2026
+
+- title: Quantum imaging with entangled photons
+  tag: Spatial and OAM entanglement
+  fig: spdc
+  summary: >-
+    Spontaneous parametric downconversion splits a pump photon into a pair
+    entangled in position, momentum and orbital angular momentum. I develop
+    ways to measure and engineer this entanglement, from stimulated emission
+    tomography to walk-off and phase-matching control of the OAM spectrum, and
+    use it for ghost imaging and entanglement distribution.
+  papers:
+    - title: Engineering walk-off-induced orbital angular momentum spectrum in spontaneous parametric downconversion
+      venue: Optics Letters
+      year: 2026
+      url: https://opg.optica.org/ol/fulltext.cfm?uri=ol-51-7-1804
+    - title: Stimulated emission tomography for efficient characterization of spatial entanglement
+      venue: Physical Review Research
+      year: 2024
+      url: https://journals.aps.org/prresearch/abstract/10.1103/PhysRevResearch.6.L042047

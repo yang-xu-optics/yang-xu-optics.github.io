@@ -1,0 +1,86 @@
+# Conference talks and seminars, newest first.
+# `date` sets the month shown in the left column; `when` is the full date text.
+# Optional: code (session/paper number), badge (e.g. Invited, Postdeadline).
+
+- title: High-fidelity spatial information transfer through scattering media by an epsilon-near-zero time gate
+  event: Optica Nonlinear Optics Topical Meeting
+  place: Honolulu, HI
+  date: 2025-08-04
+  when: August 4–7, 2025
+
+- title: Imaging with ultrafast nonlinear optical modulation and quantum light
+  event: Applied Physics Research Seminar, Cornell University
+  place: Ithaca, NY
+  date: 2025-02-18
+  when: February 18, 2025
+  badge: Invited
+
+- title: "The quantum realm of ultrafast optics: from ultrafast time gating to ultrabright non-classical light"
+  event: Special Condensed Matter Seminar, Stanford University
+  place: Stanford, CA
+  date: 2024-10-30
+  when: October 30, 2024
+  badge: Invited
+
+- title: Imaging through scattering media with ultrafast spatiotemporal gating on epsilon-near-zero materials
+  event: Frontiers in Optics
+  code: FTu6E.4
+  place: Denver, CO
+  date: 2024-09-23
+  when: September 23–26, 2024
+
+- title: "The quantum future of ultrafast pulses: from SPDC to ultrafast nonlinear optics on epsilon-near-zero materials"
+  event: Joint Attosecond Science Laboratory Seminars, University of Ottawa
+  place: Ottawa, ON
+  date: 2024-08-20
+  when: August 20, 2024
+  badge: Invited
+
+- title: "Imaging tiny objects hidden in scattering media: an application of the nonlinear ultrafast gating effect of ENZ materials"
+  event: UR SPIE Summer Talk Series
+  place: Rochester, NY
+  date: 2024-07-31
+  when: July 31, 2024
+  badge: Invited
+
+- title: Imaging through scattering media with ultrafast spatiotemporal gating on epsilon-near-zero materials
+  event: Optica Imaging Congress
+  code: JTu5A.3
+  place: Paris, France
+  date: 2024-07-15
+  when: July 15–19, 2024
+  badge: Postdeadline paper
+
+- title: The effect of phase-matching condition on high-dimensional OAM entanglement in high-gain SPDC
+  event: SPIE Photonics for Quantum
+  code: 12869-46
+  place: Waterloo, ON, Canada
+  date: 2024-06-17
+  when: June 17–20, 2024
+
+- title: Spatial Hadamard encoding with difference frequency generation
+  event: SPIE Photonics West
+  code: 12869-46
+  place: San Francisco, CA
+  date: 2024-01-27
+  when: January 27 – February 2, 2024
+
+- title: Efficient measurement of bi-photon OAM spectrum with stimulated emission tomography
+  event: Frontiers in Optics
+  code: FM6B.6
+  place: Tacoma, WA
+  date: 2023-10-09
+  when: October 9–12, 2023
+
+- title: Two-color aberration cancellation with stimulated parametric down-conversion
+  event: Optica Nonlinear Optics Topical Meeting
+  code: Th2A.4
+  place: Honolulu, HI
+  date: 2023-07-10
+  when: July 10–13, 2023
+
+- title: Detecting large rotational Doppler shift with time-varying two-beam coupling interference patterns
+  event: Waves in Time-varying Media
+  place: New York, NY
+  date: 2023-05-03
+  when: May 3–5, 2023

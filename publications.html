@@ -1,0 +1,33 @@
+---
+layout: page
+title: Publications
+permalink: /publications/
+eyebrow: What I have worked on
+---
+<p class="masthead-note">‡ equal contribution. For citations, see my <a href="{{ site.author.googlescholar }}" target="_blank" rel="noopener">Google Scholar</a> profile.</p>
+
+{%- for group in site.data.publications %}
+<section class="pub-section" aria-label="{{ group.section }}">
+  <h2 class="section-heading">{{ group.section }} <span class="count">{{ group.papers | size }}</span></h2>
+  <ol class="pub-list">
+    {%- for p in group.papers %}
+    <li class="pub">
+      <span class="pub-year">{{ p.year }}</span>
+      <div class="pub-body">
+        <div class="pub-title">
+          {%- if p.url %}<a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a>{% else %}{{ p.title }}{% endif -%}
+        </div>
+        <div class="pub-authors">{{ p.authors | replace: "Yang Xu", '<span class="me">Yang Xu</span>' }}</div>
+        {%- if p.venue or p.note %}
+        <div class="pub-meta">
+          {%- if p.venue %}<span class="venue">{{ p.venue }}</span>{% endif %}
+          {%- if p.details %}<span class="details">{{ p.details }}</span>{% endif %}
+          {%- if p.note %}<span class="badge">{{ p.note }}</span>{% endif %}
+        </div>
+        {%- endif %}
+      </div>
+    </li>
+    {%- endfor %}
+  </ol>
+</section>
+{%- endfor %}

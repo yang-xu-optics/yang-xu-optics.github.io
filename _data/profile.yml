@@ -1,0 +1,41 @@
+# Lists on the About page.
+
+positions:
+  - years: 2026–
+    title: Postdoctoral Fellow, NTT Research & Cornell University
+    note: with Prof. Peter L. McMahon
+  - years: 2020–2026
+    title: Ph.D. in Physics, University of Rochester
+    note: advised by Prof. Robert W. Boyd
+  - years: 2016–2019
+    title: B.A. in Physics, Columbia University
+    note: minor in Computer Science, magna cum laude
+
+awards:
+  - year: 2024
+    title: Silver Award, Edmund Optics Ultrafast Educational Award
+    from: Edmund Optics
+  - year: 2024
+    title: Finalist, Emil Wolf Outstanding Paper Award
+    from: Optica Frontiers in Optics
+  - year: 2023
+    title: Tamor Award
+    from: Department of Physics and Astronomy, University of Rochester
+  - year: 2023
+    title: Professional Development Award
+    from: University of Rochester
+  - year: 2023
+    title: APS DAMOP Student Travel Award
+    from: American Physical Society
+  - year: 2019
+    title: Phi Beta Kappa
+    from: Columbia University
+  - year: 2019
+    title: 5th place, International Theoretical Physics Olympiad for Undergraduate Students
+  - year: 2017
+    title: Undergraduate Summer Research Award
+    from: Columbia University
+
+service:
+  - Referee for Applied Physics Letters, Optics Letters, Optics Express, Physical Review A and JOSA A
+  - Member of Optica, the American Physical Society and SPIE

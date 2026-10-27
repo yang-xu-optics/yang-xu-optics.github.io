@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="{{ site.lang | default: 'en' }}">
+<head>
+{% include head.html %}
+</head>
+<body class="is-home">
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="hero-bg" aria-hidden="true"></canvas>
+<div class="hero-scrim" aria-hidden="true"></div>
+
+<div class="home">
+  <header class="hd">
+    <div class="hd-inner">
+      <a class="brand" href="{{ '/' | relative_url }}">{{ site.author.name }}</a>
+      <nav class="site-nav" aria-label="Primary">{% include nav.html home=true %}</nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-wrap">
+        <div class="hero-inner">
+          <div class="hero-eyebrow">{{ page.eyebrow }}</div>
+          <h1>{{ site.author.name }}</h1>
+          <p class="subname">{% assign parts = page.subtitle | split: " · " %}{% for part in parts %}<span class="nw">{{ part }}</span>{% unless forloop.last %} · {% endunless %}{% endfor %}</p>
+          {{ content }}
+          <div class="cta-row">
+            <a class="btn primary" href="{{ '/research/' | relative_url }}">Explore my research →</a>
+            <a class="btn ghost" href="{{ site.author.cv | relative_url }}">Curriculum vitae</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="below">
+      <div class="sections">
+        <section class="news" aria-labelledby="news-h">
+          <h2 class="label" id="news-h">News</h2>
+          <ul class="rows news-list">
+            {%- for item in site.data.news %}
+            <li>
+              <time datetime="{{ item.date | date: '%Y-%m-%d' }}">{{ item.date | date: "%b %-d, %Y" }}</time>
+              <span>{{ item.text | markdownify | remove: "<p>" | remove: "</p>" | strip }}</span>
+            </li>
+            {%- endfor %}
+          </ul>
+        </section>
+
+        <section class="cta-card">
+          <div>
+            <div class="cta-kicker">New tool</div>
+            <h2>Kerr Comb Bench</h2>
+            <p>An interactive microring simulator. Sweep the pump laser and watch dissipative Kerr solitons form.</p>
+          </div>
+          <a class="btn primary" href="{{ '/tools/kerr-comb-bench/' | relative_url }}">Open the bench →</a>
+        </section>
+      </div>
+      {% include footer.html %}
+    </div>
+  </main>
+</div>
+<script src="{{ '/assets/js/visuals.js' | relative_url }}" defer></script>
+</body>
+</html>

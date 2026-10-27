@@ -9,12 +9,21 @@
 <meta property="og:description" content="Live Lugiato-Lefever simulation of a Kerr microring: tune pump power, laser detuning, Q, coupling, dispersion and thermal drag, and watch Turing rolls, chaos and dissipative Kerr solitons form.">
 <meta property="og:url" content="https://yang-xu-optics.github.io/kerr-comb-bench/">
 <meta name="twitter:card" content="summary">
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
 <style>
 :root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 body { margin: 0; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
+<script>
+// ?theme=dark|light forces a theme; ?embed drops the page header so the bench can sit inside the site's Tools page.
+(function () {
+  var q = new URLSearchParams(location.search), t = q.get('theme'), r = document.documentElement;
+  if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t);
+  if (q.has('embed')) r.classList.add('embed');
+})();
+</script>
 <title>Kerr Comb Bench</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -116,6 +125,10 @@ canvas { display: block; width: 100%; touch-action: none; }
 .seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
 footer { color: var(--faint); font-size: 12px; max-width: 110ch; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+.site-link { display: inline-block; margin-bottom: 6px; color: var(--muted); font-size: 13px; text-decoration: none; }
+.site-link:hover { color: var(--ink); }
+.embed body { padding: 0 2px 4px; background: transparent; }
+.embed header.top { display: none; }
 </style>
 
 </head>
@@ -123,6 +136,7 @@ footer { color: var(--faint); font-size: 12px; max-width: 110ch; }
 <div class="wrap">
   <header class="top">
     <div>
+      <a class="site-link" href="/tools/">← Yang Xu · Tools</a>
       <h1>Kerr Comb Bench</h1>
       <p class="sub">A live Lugiato–Lefever simulation of a microring. Turn the knobs you have in the lab and watch the field inside the ring and the signals your instruments would record.</p>
     </div>

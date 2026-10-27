@@ -1,0 +1,11 @@
+# Cards on the Tools page. `fig` picks the animated visual in assets/js/visuals.js.
+
+- title: Kerr Comb Bench
+  tag: Interactive simulator
+  fig: comb
+  url: /tools/kerr-comb-bench/
+  summary: >-
+    A live Lugiato–Lefever simulation of a Kerr microring. Tune pump power,
+    laser detuning, Q, coupling, dispersion and thermal drag, and watch Turing
+    rolls, chaos and dissipative Kerr solitons form, with the spectrum, noise
+    and transmission your instruments would record.

@@ -1,0 +1,22 @@
+---
+layout: page
+title: Tools
+permalink: /tools/
+eyebrow: Things to play with
+lede: Interactive simulators I have built for nonlinear and quantum optics. They run entirely in your browser.
+---
+<div class="pillars">
+  {%- for t in site.data.tools %}
+  <a class="pillar is-link" href="{{ t.url | relative_url }}">
+    <div class="pillar-body">
+      <div class="pillar-tag">{{ t.tag }}</div>
+      <h2>{{ t.title }}</h2>
+      <p>{{ t.summary }}</p>
+      <span class="pillar-go">Open the tool <span class="arr" aria-hidden="true">→</span></span>
+    </div>
+    <div class="pillar-visual">
+      <canvas class="fig" data-fig="{{ t.fig }}" aria-hidden="true"></canvas>
+    </div>
+  </a>
+  {%- endfor %}
+</div>

@@ -1,0 +1,35 @@
+---
+layout: page
+title: Research
+permalink: /research/
+eyebrow: What I work on
+lede: I study how light behaves when it is intense, ultrafast, confined on a chip or entangled, and how to turn that behavior into new ways of imaging, sensing and computing.
+---
+<div class="pillars">
+  {%- for r in site.data.research %}
+  <article class="pillar">
+    <div class="pillar-body">
+      <div class="pillar-tag">{{ r.tag }}</div>
+      <h2>{{ r.title }}</h2>
+      <p>{{ r.summary }}</p>
+      {%- if r.papers %}
+      <ul class="pillar-papers">
+        {%- for p in r.papers %}
+        <li>
+          {%- if p.url %}<a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a>{% else %}<span class="t">{{ p.title }}</span>{% endif %}
+          <span class="v">{{ p.venue }}, {{ p.year }}</span>
+        </li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+      {%- if r.tool %}
+      <a class="pillar-go" href="{{ r.tool.url | relative_url }}">{{ r.tool.label }} <span class="arr" aria-hidden="true">→</span></a>
+      {%- endif %}
+    </div>
+    <div class="pillar-visual">
+      <canvas class="fig" data-fig="{{ r.fig }}" aria-hidden="true"></canvas>
+    </div>
+  </article>
+  {%- endfor %}
+</div>
+<p class="more-note">The full list of papers is on the <a href="{{ '/publications/' | relative_url }}">Publications</a> page.</p>

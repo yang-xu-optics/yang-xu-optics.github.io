@@ -1,0 +1,35 @@
+# News shown on the home page, newest first.
+# `text` accepts Markdown, so links are written as [label](https://...).
+
+- date: 2026-03-20
+  text: >-
+    My new theory paper on spatial walk-off engineering in SPDC is now online in
+    [Optics Letters](https://opg.optica.org/ol/abstract.cfm?uri=ol-51-7-1804).
+
+- date: 2026-02-01
+  text: >-
+    I am thrilled to announce that I will join
+    [Prof. Peter McMahon's group](https://mcmahon.aep.cornell.edu/index.html) at
+    Cornell University as an NTT postdoctoral fellow.
+
+- date: 2025-12-16
+  text: >-
+    New publication! My work with Cisco on scalable low-latency entanglement
+    distribution for distributed quantum computing is now in
+    [Optica Quantum](https://opg.optica.org/opticaq/fulltext.cfm?uri=opticaq-3-6-606).
+
+- date: 2025-08-07
+  text: >-
+    I will be presenting on applications of ultrafast nonlinear optics with ENZ
+    materials at the 2025 NLO Topical Meeting in Hawaii.
+
+- date: 2025-05-08
+  text: >-
+    I will be giving a talk on my recent progress on ENZ-based time gating at
+    CLEO 2025 in Long Beach. Come to room 103 B at 4 PM!
+
+- date: 2025-04-14
+  text: >-
+    My REU mentee, Alex Mavian from RPI, will be attending Yale for his graduate
+    studies, and my post-bac mentee, Jiaqi Wang, will join the Ph.D. program at
+    CREOL. Congratulations to both of them!

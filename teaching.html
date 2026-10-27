@@ -1,0 +1,30 @@
+---
+layout: page
+title: Teaching
+permalink: /teaching/
+eyebrow: Teaching and mentoring
+---
+<section class="block" aria-labelledby="teach-h">
+  <h2 class="section-heading" id="teach-h">Teaching experience</h2>
+  <ol class="rows term-rows">
+    {%- for c in site.data.teaching.courses %}
+    <li>
+      <span class="row-key">{{ c.term }}</span>
+      <span class="row-main">{{ c.course }}<span class="row-note"> · {{ c.role }}, {{ c.place }}</span></span>
+    </li>
+    {%- endfor %}
+  </ol>
+</section>
+
+<section class="block" aria-labelledby="mentor-h">
+  <h2 class="section-heading" id="mentor-h">Students mentored</h2>
+  <div class="people">
+    {%- for s in site.data.teaching.students %}
+    <article class="person">
+      <h3 class="name">{% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}</h3>
+      <p class="then">{{ s.then }}</p>
+      {%- if s.now %}<p class="now"><span class="now-label">Now</span> {{ s.now }}</p>{% endif %}
+    </article>
+    {%- endfor %}
+  </div>
+</section>

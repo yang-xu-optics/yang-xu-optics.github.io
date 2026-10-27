@@ -1,0 +1,64 @@
+---
+layout: default
+---
+{%- assign a = site.author -%}
+{%- assign p = site.data.profile -%}
+<main class="wrap" id="main">
+  <section class="pi-hero">
+    <div class="portrait">
+      <img src="{{ page.portrait | relative_url }}" alt="Portrait of {{ a.name }}">
+    </div>
+    <div class="pi-head">
+      <div class="eyebrow">{{ a.role }} · {{ a.affiliation }}</div>
+      <h1>{{ a.name }}</h1>
+      <p class="focus">{{ page.focus }}</p>
+      <div class="links">
+        <a class="btn" href="mailto:{{ a.email }}">Email</a>
+        <a class="btn ghost" href="{{ a.cv | relative_url }}">CV (PDF)</a>
+        <a class="btn ghost" href="{{ a.googlescholar }}" target="_blank" rel="noopener">Google Scholar ↗</a>
+        <a class="btn ghost" href="{{ a.linkedin }}" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="btn ghost" href="{{ a.twitter }}" target="_blank" rel="noopener">X ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="section-heading">Biography</h2>
+    <div class="prose">
+      {{ content }}
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="section-heading">Education &amp; positions</h2>
+    <ol class="rows">
+      {%- for item in p.positions %}
+      <li>
+        <span class="row-key">{{ item.years }}</span>
+        <span class="row-main">{{ item.title }}{% if item.note %}<span class="row-note"> · {{ item.note }}</span>{% endif %}</span>
+      </li>
+      {%- endfor %}
+    </ol>
+  </section>
+
+  <section class="block">
+    <h2 class="section-heading">Awards &amp; honors</h2>
+    <ol class="rows">
+      {%- for item in p.awards %}
+      <li>
+        <span class="row-key">{{ item.year }}</span>
+        <span class="row-main">{{ item.title }}{% if item.from %}<span class="row-note"> · {{ item.from }}</span>{% endif %}</span>
+      </li>
+      {%- endfor %}
+    </ol>
+  </section>
+
+  <section class="block">
+    <h2 class="section-heading">Service</h2>
+    <ul class="bullets">
+      {%- for item in p.service %}
+      <li>{{ item }}</li>
+      {%- endfor %}
+    </ul>
+  </section>
+</main>

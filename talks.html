@@ -1,0 +1,24 @@
+---
+layout: page
+title: Talks
+permalink: /talks/
+eyebrow: Conferences and seminars
+---
+<section aria-label="Talks">
+  <h2 class="section-heading">Conference talks &amp; seminars <span class="count">{{ site.data.talks | size }}</span></h2>
+  <ol class="rows talk-list">
+    {%- for t in site.data.talks %}
+    <li>
+      <time class="row-key" datetime="{{ t.date | date: '%Y-%m-%d' }}">{{ t.date | date: "%b %Y" }}</time>
+      <div class="row-main">
+        <div class="talk-title">{{ t.title }}</div>
+        <div class="talk-meta">
+          <span>{{ t.event }}{% if t.code %} · {{ t.code }}{% endif %}</span>
+          <span class="muted">{{ t.place }} · {{ t.when }}</span>
+          {%- if t.badge %}<span class="badge">{{ t.badge }}</span>{% endif %}
+        </div>
+      </div>
+    </li>
+    {%- endfor %}
+  </ol>
+</section>
