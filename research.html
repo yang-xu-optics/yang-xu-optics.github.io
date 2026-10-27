@@ -17,7 +17,7 @@ lede: I study how light behaves when it is intense, ultrafast, confined on a chi
         {%- for p in r.papers %}
         <li>
           {%- if p.url %}<a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a>{% else %}<span class="t">{{ p.title }}</span>{% endif %}
-          <span class="v">{{ p.venue }}, {{ p.year }}</span>
+          <span class="v">{% if p.by %}{{ p.by }} · {% endif %}{{ p.venue }}, {{ p.year }}</span>
         </li>
         {%- endfor %}
       </ul>

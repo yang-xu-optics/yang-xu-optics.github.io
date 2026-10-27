@@ -1,77 +1,106 @@
 # Publications, grouped into sections and listed newest first within each.
-# "Yang Xu" is highlighted automatically in the author list; ‡ marks equal contribution.
+# "Yang Xu" is highlighted automatically in the author list; † marks equal contribution.
 # Optional fields per paper: venue, details (volume/pages), url, note.
 
 - section: In preparation
   papers:
-    - title: Learning high-dimensional quantum entanglement through physics-guided neural networks
-      authors: Yang Xu‡, Hao Zhang‡, Wenwen Zhang, Luchang Niu, Girish Kulkarni, Mahtab Amooei, Sergio Carbajo, Robert W. Boyd
+    - title: Phase-matching-free double-blind pulse characterization by epsilon-near-zero nonlinearity
+      authors: Yang Xu†, Tianyu Zhao†, Hao Zhang†, Junchi Zhang, Sergio Carbajo, Xi-Cheng Zhang, Robert W. Boyd
       year: 2026
-    - title: Phase-matching control of orbital-angular-momentum entanglement in high-gain spontaneous parametric downconversion
-      authors: Yang Xu, Luchang Niu, Robert W. Boyd
+    - title: Terahertz emission driven by nonclassical light
+      authors: Tianyu Zhao†, Yang Xu†, Saumya Choudhary, M. Zahirul Alam, Xi-Cheng Zhang, Robert W. Boyd
       year: 2026
 
-- section: Preprints
+- section: Preprints & in review
   papers:
-    - title: Self-focusing of high-intensity beams with grid structures
-      authors: Jiaqi Wang, Yang Xu, Saumya Choudhary, Omid Mozafar, Robert W. Boyd
-      venue: arXiv:2511.05675
-      year: 2025
-      url: https://arxiv.org/abs/2511.05675
+    - title: Programmable nonlinearity within nanophotonic waveguides
+      authors: Benjamin A. Ash†, Ryotatsu Yanagimoto†, Mandar M. Sohoni†, Yang Xu, Yiqi Zhao, Martin M. Stein, Fan O. Wu, Marc Jankowski, Logan G. Wright, Tatsuhiro Onodera, Peter L. McMahon
+      venue: arXiv:2610.02024
+      year: 2026
+      url: https://arxiv.org/abs/2610.02024
     - title: Optimal propagation distance for maximal biphoton entanglement through the weakly turbulent atmosphere
       authors: Luchang Niu, Saleem Iqbal, Yang Xu, Robert W. Boyd
       venue: arXiv:2511.10755
-      year: 2025
+      year: 2026
       url: https://arxiv.org/abs/2511.10755
+    - title: Self-focusing of high-intensity beams with grid structures
+      authors: Jiaqi Wang, Yang Xu, Saumya Choudhary, Omid Mozafar, Robert W. Boyd
+      venue: arXiv:2511.05675
+      year: 2026
+      url: https://arxiv.org/abs/2511.05675
+    - title: Phase-matching control of orbital-angular-momentum entanglement in high-gain spontaneous parametric downconversion
+      authors: Yang Xu, Luchang Niu, Robert W. Boyd
+      venue: JOSA B
+      note: In review
+      year: 2026
+    - title: Learning high-dimensional quantum entanglement through physics-guided neural networks
+      authors: Yang Xu†, Hao Zhang†, Mahtab Amooei, Luchang Niu, Sergio Carbajo, Robert W. Boyd
+      venue: Optica Quantum
+      note: In review
+      year: 2026
+    - title: Programmable pump-wavefront control of high-dimensional OAM entanglement in SPDC via machine learning
+      authors: Hao Zhang, Yang Xu, Robert W. Boyd, Sergio Carbajo
+      venue: APL Machine Learning
+      note: In review
+      year: 2026
 
 - section: Published articles
   papers:
-    - title: Hybrid-supervised deep reconstruction from ENZ time-gated optical scattering-free for sensing applications
-      authors: Hao Zhang‡, Yang Xu‡, Wenwen Zhang, Saumya Choudhary, Robert W. Boyd, Sergio Carbajo
-      venue: "Light: Science & Applications"
-      year: 2026
     - title: Engineering walk-off-induced orbital angular momentum spectrum in spontaneous parametric downconversion
       authors: Yang Xu, Robert W. Boyd
       venue: Optics Letters
-      details: 51(7):1804–1807
+      details: 51, 1804–1807
       year: 2026
       url: https://opg.optica.org/ol/fulltext.cfm?uri=ol-51-7-1804
     - title: Epsilon-near-zero time-gate for high-fidelity spatial information transfer through dynamic scattering media
-      authors: Yang Xu‡, Saumya Choudhary‡, Long D. Nguyen, Matthew Klein, Shivashankar Vangala, J. Keith Miller, Eric G. Johnson, Joshua R. Hendrickson, M. Zahirul Alam, Robert W. Boyd
+      authors: Yang Xu†, Saumya Choudhary†, Long D. Nguyen, Matthew Klein, Shivashankar Vangala, J. Keith Miller, Eric G. Johnson, Joshua R. Hendrickson, M. Zahirul Alam, Robert W. Boyd
       venue: Nature Communications
+      details: 17, 5674
       year: 2026
       url: https://www.nature.com/articles/s41467-026-71039-1
-    - title: Scalable low-latency entanglement distribution for distributed quantum computing
-      authors: Jiapeng Zhao, Yang Xu, Xiyuan Lu, Eneet Kaur, Michael Kilzer, Ramana Kompella, Robert W. Boyd, Reza Nejabati
-      venue: Optica Quantum
-      details: 3(6):606–616
-      year: 2025
-      url: https://opg.optica.org/opticaq/fulltext.cfm?uri=opticaq-3-6-606
+    - title: Tunable phase-coherent FWM for quantum wavelength interconnects
+      authors: Hao Zhang, Yang Xu, Linshan Sun, Wei Cui, Robert W. Boyd, Sergio Carbajo
+      venue: Advanced Photonics Nexus
+      details: 5, 066002
+      year: 2026
+      url: https://doi.org/10.1117/1.APN.5.6.066002
+    - title: Hybrid deep reconstruction for vignetting-free upconversion imaging through scattering in epsilon-near-zero materials
+      authors: Hao Zhang†, Yang Xu†, Wenwen Zhang, Saumya Choudhary, M. Zahirul Alam, Long D. Nguyen, Matthew Klein, Shivashankar Vangala, J. Keith Miller, Eric G. Johnson, Joshua R. Hendrickson, Robert W. Boyd, Sergio Carbajo
+      venue: "Light: Science & Applications"
+      details: 15, 327
+      year: 2026
+      url: https://doi.org/10.1038/s41377-026-02375-6
     - title: Fast quantum ghost imaging with a single-photon-sensitive time-stamping camera
       authors: Alexander Mavian, Yang Xu, Cheng Li, Robert W. Boyd
       venue: Optics Letters
-      details: 50(2):594–597
+      details: 50, 594–597
       year: 2025
       url: https://opg.optica.org/ol/abstract.cfm?uri=ol-50-2-594
-    - title: Stimulated emission tomography for efficient characterization of spatial entanglement
-      authors: Yang Xu, Saumya Choudhary, Robert W. Boyd
-      venue: Physical Review Research
-      details: 6:L042047
-      year: 2024
-      url: https://journals.aps.org/prresearch/abstract/10.1103/PhysRevResearch.6.L042047
+    - title: Scalable low-latency entanglement distribution for distributed quantum computing
+      authors: Jiapeng Zhao, Yang Xu, Xiyuan Lu, Eneet Kaur, Michael Kilzer, Ramana Kompella, Robert W. Boyd, Reza Nejabati
+      venue: Optica Quantum
+      details: 3, 606–616
+      year: 2025
+      url: https://opg.optica.org/opticaq/fulltext.cfm?uri=opticaq-3-6-606
     - title: Limitations in quantum metrology approaches to imaging resolution
       authors: Saleem Iqbal, Yang Xu, Robert W. Boyd
       venue: Philosophical Transactions A
-      details: 382(2287):20230332
+      details: 382, 20230332
       year: 2024
       url: https://royalsocietypublishing.org/doi/10.1098/rsta.2023.0332
+    - title: Stimulated emission tomography for efficient characterization of spatial entanglement
+      authors: Yang Xu, Saumya Choudhary, Robert W. Boyd
+      venue: Physical Review Research
+      details: 6, L042047
+      year: 2024
+      url: https://journals.aps.org/prresearch/abstract/10.1103/PhysRevResearch.6.L042047
     - title: Orthogonal spatial coding with stimulated parametric downconversion
       authors: Yang Xu, Sirui Tang, A. Nicholas Black, Robert W. Boyd
       venue: Optics Express
-      details: 31(25):42723–42729
+      details: 31, 42723–42729
       year: 2023
       url: https://opg.optica.org/oe/fulltext.cfm?uri=oe-31-25-42723&id=544077
     - title: Inelastic axial and vector structure functions for lepton-nucleon scattering 2021 update
       authors: Arie Bodek, Un Ki Yang, Yang Xu
-      venue: Proceedings of the 41st International Conference on High Energy Physics
+      venue: Proceedings of the 41st International Conference on High Energy Physics (ICHEP 2022)
       year: 2022

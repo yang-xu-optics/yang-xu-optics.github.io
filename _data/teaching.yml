@@ -18,8 +18,15 @@ courses:
 
 # Students mentored. `now` and `url` are optional.
 students:
+  - name: Cesar Lopez-Zelaya
+    then: Ph.D. student, University of Rochester
+  - name: Tianyu Zhao
+    then: Ph.D. student, University of Rochester
+  - name: Yi Wang
+    then: Master's student, University of Rochester
   - name: Luchang Niu
     then: Undergraduate student, University of Rochester
+    now: Ph.D. student at Yale
   - name: Alexander Mavian
     then: REU student, Rensselaer Polytechnic Institute
     now: Ph.D. student at Yale

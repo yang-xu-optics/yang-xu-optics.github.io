@@ -215,19 +215,117 @@
     };
   }
 
-  function microring(ctx, w, h) {
+  // A waveguide whose χ(2) grating is written by projected light. Every few seconds the
+  // projector rewrites the grating (sweeping left to right) and the second-harmonic
+  // spectrum at the output follows.
+  function programmable(ctx, w, h) {
     var b = cardBox(w, h);
-    var R = Math.min(b.H * 0.27, b.W * 0.2);
-    var cy = b.y0 + b.H * 0.4;
-    var ring = new Ring({ x: b.cx, y: cy, r: R, z: 1, phi: 0, s: -1, v: R * 2.1, gap: 4, bright: 1, th: Math.PI, W: w, H: h });
-    var by = cy + R + 4;
+    var cx0 = b.x0 + b.W * 0.04, cx1 = b.x1 - b.W * 0.02;
+    var chH = Math.min(b.H * 0.26, 84), wy = b.y0 + 18 + chH / 2;
+    var sBase = b.y1 - 4, sTop = wy + chH / 2 + Math.max(34, b.H * 0.16), sH = sBase - sTop;
+    var sx0 = cx0 + b.W * 0.06, sx1 = cx1;
+    var programs = [
+      { p: 13, c: 0.5, wd: 0.06 },
+      { p: 9, c: 0.24, wd: 0.06 },
+      { p: 17, c: 0.76, wd: 0.06 },
+      { p: 13, chirp: 0.7, c: 0.5, wd: 0.22 }
+    ];
+    var HOLD = 4.2, WRITE = 1.1;
+    var bars = programs.map(function (pr) {
+      var out = [], x = cx0 + 6;
+      while (x < cx1 - 6) {
+        var u = (x - cx0) / (cx1 - cx0);
+        var per = pr.chirp ? pr.p * (1 - pr.chirp / 2 + pr.chirp * u) : pr.p;
+        out.push([x, Math.min(cx1 - 6, x + per * 0.5)]);
+        x += per;
+      }
+      return out;
+    });
+    function spectrum(pr, u) {
+      var d = (u - pr.c) / pr.wd;
+      if (pr.chirp) return 0.55 * Math.exp(-Math.pow(Math.abs(d), 6));
+      var x = Math.PI * d;
+      return Math.abs(x) < 1e-6 ? 1 : Math.pow(Math.sin(x) / x, 2);
+    }
+    var pulses = [0.3], acc = 0, v = Math.max(90, b.W * 0.3);
+
     return function frame(dt, t) {
+      var cyc = HOLD + WRITE, k = Math.floor(t / cyc), ph = t - k * cyc, n = programs.length;
+      var cur = ((k % n) + n) % n, prev = (cur + n - 1) % n;
+      var writing = ph < WRITE, sweep = writing ? cx0 + (cx1 - cx0) * ph / WRITE : cx1 + 1;
+      var top = wy - chH / 2, i, j;
+      ctx.globalCompositeOperation = 'source-over';
       ctx.clearRect(0, 0, w, h);
-      ring.step(dt);
-      ring.draw(ctx, 0, 0);
-      label(ctx, 'pump', b.x0 + 4, by - 10, WARM, 0.75);
-      label(ctx, 'soliton pulses', b.x1, by + 22, BLUE, 0.75, 'right');
-      label(ctx, 'microring', b.cx, cy + 4, BLUE, 0.45, 'center');
+
+      // Chip and the projected grating (new pattern left of the sweep, old one right of it)
+      ctx.fillStyle = rgba(BLUE, 0.04);
+      ctx.fillRect(cx0, top, cx1 - cx0, chH);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = rgba(BLUE, 0.16);
+      ctx.strokeRect(cx0 + 0.5, top + 0.5, cx1 - cx0 - 1, chH - 1);
+      ctx.globalCompositeOperation = 'lighter';
+      var sets = [[bars[cur], cx0, sweep], [bars[prev], sweep, cx1]];
+      for (j = 0; j < 2; j++) {
+        var list = sets[j][0], lo = sets[j][1], hi = sets[j][2];
+        if (hi <= lo) continue;
+        ctx.fillStyle = rgba('150,190,255', 0.2);
+        for (i = 0; i < list.length; i++) {
+          var a0 = Math.max(lo, list[i][0]), a1 = Math.min(hi, list[i][1]);
+          if (a1 > a0) ctx.fillRect(a0, top + 3, a1 - a0, chH - 6);
+        }
+      }
+      if (writing) {
+        var g = ctx.createLinearGradient(sweep - 26, 0, sweep, 0);
+        g.addColorStop(0, rgba('190,215,255', 0));
+        g.addColorStop(1, rgba('190,215,255', 0.35));
+        ctx.fillStyle = g;
+        ctx.fillRect(sweep - 26, top, 26, chH);
+      }
+
+      // Waveguide, and pump pulses that convert to second harmonic along the grating
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = rgba('200,215,255', 0.22);
+      line(ctx, 0, wy, w, wy);
+      acc += dt;
+      if (acc > 1.4) { pulses.push(0); acc = 0; }
+      ctx.globalCompositeOperation = 'lighter';
+      for (i = pulses.length - 1; i >= 0; i--) {
+        pulses[i] += v * dt;
+        var x = b.x0 - 30 + pulses[i];
+        if (x > w + 30) { pulses.splice(i, 1); continue; }
+        var conv = clamp((x - cx0) / (cx1 - cx0), 0, 1);
+        glow(ctx, x, wy, 9, WARM, 0.85 * (1 - 0.65 * conv));
+        if (conv > 0) glow(ctx, x, wy, 7 + 9 * conv, '160,200,255', 0.9 * conv);
+      }
+
+      // Second-harmonic spectrum at the output, cross-fading between programs while writing
+      ctx.globalCompositeOperation = 'source-over';
+      var mix = writing ? ph / WRITE : 1, pts = [];
+      for (var xx = sx0; xx <= sx1; xx += 2) {
+        var u = (xx - sx0) / (sx1 - sx0);
+        pts.push(xx, sBase - sH * ((1 - mix) * spectrum(programs[prev], u) + mix * spectrum(programs[cur], u)));
+      }
+      ctx.beginPath();
+      ctx.moveTo(sx0, sBase);
+      for (i = 0; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+      ctx.lineTo(sx1, sBase);
+      ctx.closePath();
+      ctx.fillStyle = rgba(BLUE, 0.16);
+      ctx.fill();
+      ctx.beginPath();
+      for (i = 0; i < pts.length; i += 2) { if (i) ctx.lineTo(pts[i], pts[i + 1]); else ctx.moveTo(pts[i], pts[i + 1]); }
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = rgba('150,190,255', 0.95);
+      ctx.stroke();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = rgba(BLUE, 0.15);
+      line(ctx, sx0, sBase + 0.5, sx1, sBase + 0.5);
+
+      label(ctx, 'grating written by projected light', cx0 + 2, top - 8, BLUE, 0.65);
+      label(ctx, 'pump', cx0 + 2, wy + chH / 2 + 16, WARM, 0.8);
+      label(ctx, 'second harmonic', cx1, wy + chH / 2 + 16, BLUE, 0.8, 'right');
+      label(ctx, 'SH spectrum', sx0, sTop - 6, BLUE, 0.55);
     };
   }
 
@@ -468,7 +566,7 @@
     };
   }
 
-  var SCENES = { timegate: timegate, microring: microring, comb: comb, spdc: spdc, learning: learning };
+  var SCENES = { timegate: timegate, programmable: programmable, comb: comb, spdc: spdc, learning: learning };
 
   /* ---------- Mounting ---------- */
 
@@ -490,7 +588,7 @@
     function tick(now) {
       raf = 0;
       if (!running()) return;
-      var dt = Math.min(0.05, (now - last) / 1000);
+      var dt = clamp((now - last) / 1000, 0, 0.05);
       last = now; t += dt;
       frame(dt, t);
       raf = requestAnimationFrame(tick);

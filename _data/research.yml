@@ -1,6 +1,7 @@
 # Research directions on the Research page.
 # `fig` picks the animated visual drawn by assets/js/visuals.js
-# (timegate, microring, learning, spdc, comb).
+# (timegate, programmable, learning, spdc, comb).
+# Optional `by` on a paper shows its authors.
 
 - title: Ultrafast nonlinear optics
   tag: Epsilon-near-zero time gating
@@ -16,19 +17,32 @@
       venue: Nature Communications
       year: 2026
       url: https://www.nature.com/articles/s41467-026-71039-1
-    - title: Hybrid-supervised deep reconstruction from ENZ time-gated optical scattering-free for sensing applications
+    - title: Hybrid deep reconstruction for vignetting-free upconversion imaging through scattering in epsilon-near-zero materials
       venue: "Light: Science & Applications"
       year: 2026
+      url: https://doi.org/10.1038/s41377-026-02375-6
 
-- title: Integrated nonlinear photonics
-  tag: Programmable photonic chips
-  fig: microring
+- title: Programmable nonlinear photonics
+  tag: Light-programmed waveguides
+  fig: programmable
   summary: >-
-    On a chip, light can be confined tightly enough for nonlinear effects to
-    become strong, programmable and scalable. Microresonators that turn one
-    laser into a soliton frequency comb are one example. With Prof. Peter
-    McMahon's group I am exploring new applications of programmable integrated
-    nonlinear optics.
+    Nonlinear photonic devices are usually fixed when they are fabricated: one
+    device, one function. By projecting patterns of light onto a photoconductive
+    layer, the χ⁽²⁾ nonlinearity inside a waveguide can be written and rewritten
+    after fabrication, reconfiguring quasi-phase matching in about a second.
+    With Prof. Peter McMahon's group I am using this to program three-wave
+    mixing, compensate for phase mismatch and characterize devices in situ.
+  papers:
+    - title: Programmable nonlinearity within nanophotonic waveguides
+      by: B. A. Ash, R. Yanagimoto, M. M. Sohoni, Y. Xu et al.
+      venue: arXiv:2610.02024
+      year: 2026
+      url: https://arxiv.org/abs/2610.02024
+    - title: Programmable on-chip nonlinear photonics
+      by: R. Yanagimoto et al.
+      venue: Nature
+      year: 2025
+      url: https://doi.org/10.1038/s41586-025-09620-9
   tool:
     label: Try the Kerr Comb Bench
     url: /tools/kerr-comb-bench/
@@ -43,11 +57,12 @@
     from data.
   papers:
     - title: Learning high-dimensional quantum entanglement through physics-guided neural networks
-      venue: In preparation
+      venue: In review at Optica Quantum
       year: 2026
-    - title: Hybrid-supervised deep reconstruction from ENZ time-gated optical scattering-free for sensing applications
+    - title: Hybrid deep reconstruction for vignetting-free upconversion imaging through scattering in epsilon-near-zero materials
       venue: "Light: Science & Applications"
       year: 2026
+      url: https://doi.org/10.1038/s41377-026-02375-6
 
 - title: Quantum imaging with entangled photons
   tag: Spatial and OAM entanglement
