@@ -1,0 +1,213 @@
+{
+ "snapshot": "2026-12-16",
+ "note": "Personal process log of Yang Xu at the Cornell NanoScale Facility. Not official CNF data.",
+ "rates": [
+  {
+   "process": "PECVD low-rate oxide",
+   "date": "2026-09-02",
+   "tool": "PECVD",
+   "recipe": "Low rate SiO, after 10 min high-rate clean and 2 min oxide season",
+   "minutes": 11.75,
+   "thickness_nm": 1560,
+   "rate_nm_per_min": 132.8,
+   "substrate": "Bare Si wafer",
+   "metrology": "Filmetrics",
+   "confidence": "Good",
+   "source": "2026-09-02 Film Deposition and AlGaAs Photoresist Removal"
+  },
+  {
+   "process": "SiO2 etch, mask loss in the nitride etch",
+   "date": "2025-05-21",
+   "tool": "Oxford 100",
+   "recipe": "CHF3/N2/O2 Si3N4 etch: CHF3 47, N2 7, O2 23 sccm, 11 mTorr, RF 50 W, ICP 2500 W",
+   "rate_nm_per_min": 260,
+   "confidence": "Reference",
+   "source": "Group reference. Rough, from Cr-mask runs"
+  },
+  {
+   "process": "SiO2 etch, mask loss in the nitride etch",
+   "date": "2025-06-20",
+   "tool": "Oxford 100",
+   "recipe": "CHF3/N2/O2 Si3N4 etch: CHF3 47, N2 7, O2 23 sccm, 11 mTorr, RF 50 W, ICP 2500 W",
+   "minutes": 6,
+   "thickness_nm": 750,
+   "rate_nm_per_min": 125,
+   "confidence": "Reference",
+   "source": "Group reference. 750 nm of oxide mask over a 6 min nitride etch"
+  },
+  {
+   "process": "SiO2 etch, mask loss in the nitride etch",
+   "date": "2025-06-27",
+   "tool": "Oxford 100",
+   "recipe": "CHF3/N2/O2 Si3N4 etch: CHF3 47, N2 7, O2 23 sccm, 11 mTorr, RF 50 W, ICP 2500 W",
+   "minutes": 6,
+   "thickness_nm": 700,
+   "rate_nm_per_min": 116,
+   "confidence": "Reference",
+   "source": "Group reference. 700 nm of oxide mask over a 6 min nitride etch"
+  },
+  {
+   "process": "SiO2 etch, mask loss in the nitride etch",
+   "date": "2026-12-16",
+   "tool": "Oxford 100",
+   "recipe": "CHF3/N2/O2 Si3N4 etch: CHF3 47, N2 7, O2 23 sccm, 11 mTorr, RF 50 W, ICP 2500 W",
+   "minutes": 1,
+   "thickness_nm": 155,
+   "rate_nm_per_min": 155,
+   "substrate": "SiO2 witness, 1993 to 1838 nm",
+   "confidence": "Good",
+   "source": "2026-12-15 Fab Session - Etch Rate Characterization (round 1, 1 min)"
+  },
+  {
+   "process": "SiO2 etch, oxide hard mask",
+   "date": "2025-06-27",
+   "tool": "Oxford 100",
+   "recipe": "CH2F2/High He nitride ring etch: CH2F2 20, He 80 sccm, 4 mTorr, RF 60 W, ICP 3000 W",
+   "minutes": 9.5,
+   "thickness_nm": 1400,
+   "rate_nm_per_min": 148,
+   "confidence": "Reference",
+   "source": "Group reference"
+  },
+  {
+   "process": "SiO2 etch, top cap thinning",
+   "date": "2025-10-25",
+   "tool": "Oxford 100",
+   "recipe": "CHF3/O2 Oxide Etch: CHF3 52, O2 2 sccm, 5 mTorr, RIE 15 W, ICP 2500 W",
+   "rate_nm_per_min": 168,
+   "confidence": "Reference",
+   "source": "Group reference"
+  },
+  {
+   "process": "Smooth oxide deposition",
+   "date": "2026-04-11",
+   "tool": "Oxford PECVD",
+   "recipe": "Smooth oxide: SiH4 10, N2O 2000 sccm, 1800 mTorr, 180 W, 350 °C",
+   "rate_nm_per_min": 165,
+   "confidence": "Reference",
+   "source": "Group reference"
+  },
+  {
+   "process": "Smooth SiO2 hard mask deposition",
+   "date": "2026-12-14",
+   "tool": "PECVD",
+   "recipe": "smooth SiO2",
+   "minutes": 5.38,
+   "thickness_nm": 935,
+   "rate_nm_per_min": 174,
+   "substrate": "SN01 (SVM PECVD SiN wafer after CMP)",
+   "metrology": "Ellipsometer",
+   "confidence": "Good",
+   "source": "2026-12-14 Fab Session - SiO2 Hard Mask Deposition on SN1 and SN2"
+  },
+  {
+   "process": "SRN3 deposition",
+   "date": "2026-04-11",
+   "tool": "Oxford PECVD",
+   "recipe": "SRN3 (step HF SiNx): SiH4 3, H2 40, N2 2000 sccm, 1900 mTorr, 200 W, 350 °C; 65 min for 2 µm",
+   "rate_nm_per_min": 31.8,
+   "confidence": "Reference",
+   "source": "Group reference"
+  },
+  {
+   "process": "SRN6 deposition, four rounds total",
+   "date": "2026-11-13",
+   "tool": "PECVD",
+   "recipe": "SRN6, 4 x 22 min 30 s; totals 2.2, 3.3 and 4.48 µm after rounds 2, 3 and 4",
+   "minutes": 90,
+   "thickness_nm": 4480,
+   "rate_nm_per_min": 49.8,
+   "substrate": "Si reference wafer, run with fused silica pieces",
+   "metrology": "Ellipsometer",
+   "confidence": "Good",
+   "source": "2026-11-04 SRN6 Deposition on Fused Silica"
+  },
+  {
+   "process": "SRN6 deposition, round 1",
+   "date": "2026-11-04",
+   "tool": "PECVD",
+   "recipe": "SRN6, 3 min season, 22 min 30 s",
+   "minutes": 22.5,
+   "thickness_nm": 1120,
+   "rate_nm_per_min": 49.8,
+   "substrate": "Si reference wafer, run with fused silica pieces",
+   "metrology": "Ellipsometer",
+   "confidence": "Good",
+   "source": "2026-11-04 SRN6 Deposition on Fused Silica"
+  },
+  {
+   "process": "SRN8 deposition",
+   "date": "2026-02-22",
+   "tool": "Oxford PECVD",
+   "recipe": "SRN8 (step HF SiNx): SiH4 8, H2 40, N2 2000 sccm, 1900 mTorr, 200 W, 350 °C",
+   "minutes": 48,
+   "thickness_nm": 3100,
+   "rate_nm_per_min": 64.6,
+   "confidence": "Reference",
+   "source": "Group reference"
+  },
+  {
+   "process": "SRN8 deposition, two rounds",
+   "date": "2026-09-03",
+   "tool": "PECVD",
+   "recipe": "SRN8, 2 x 48 min, 30 min clean and seasoning between",
+   "minutes": 96,
+   "thickness_nm": 6200,
+   "rate_nm_per_min": 64.6,
+   "substrate": "AlGaAs device pieces",
+   "metrology": "Filmetrics",
+   "confidence": "Rough",
+   "source": "2026-09-03 SRN8 Photoconductive Layer Deposition for AlGaAs Devices (fit noted as poor)"
+  },
+  {
+   "process": "SVM SiN etch",
+   "date": "2025-05-21",
+   "tool": "Oxford 100",
+   "recipe": "CHF3/N2/O2 Si3N4 etch: CHF3 47, N2 7, O2 23 sccm, 11 mTorr, RF 50 W, ICP 2500 W",
+   "rate_nm_per_min": 433,
+   "confidence": "Reference",
+   "source": "Group reference. Rough, from Cr-mask runs: 3 min to 1.1 µm, 6 min to 2.4 µm"
+  },
+  {
+   "process": "SVM SiN etch",
+   "date": "2025-06-20",
+   "tool": "Oxford 100",
+   "recipe": "CHF3/N2/O2 Si3N4 etch: CHF3 47, N2 7, O2 23 sccm, 11 mTorr, RF 50 W, ICP 2500 W",
+   "rate_nm_per_min": 325,
+   "confidence": "Reference",
+   "source": "Group reference. Average over a 6 min etch that cleared 2 µm, so a lower bound"
+  },
+  {
+   "process": "SVM SiN etch",
+   "date": "2025-06-27",
+   "tool": "Oxford 100",
+   "recipe": "CHF3/N2/O2 Si3N4 etch: CHF3 47, N2 7, O2 23 sccm, 11 mTorr, RF 50 W, ICP 2500 W",
+   "rate_nm_per_min": 500,
+   "confidence": "Reference",
+   "source": "Group reference. A guess, not measured"
+  },
+  {
+   "process": "SVM SiN etch",
+   "date": "2026-03-09",
+   "tool": "Oxford 100",
+   "recipe": "CHF3/N2/O2 Si3N4 etch: CHF3 47, N2 7, O2 23 sccm, 11 mTorr, RF 50 W, ICP 2500 W",
+   "minutes": 5.25,
+   "thickness_nm": 2000,
+   "rate_nm_per_min": 381,
+   "confidence": "Reference",
+   "source": "Group reference. 5:15 clears 2 µm including over-etch, so this is a lower bound"
+  },
+  {
+   "process": "SVM SiN etch",
+   "date": "2026-12-16",
+   "tool": "Oxford 100",
+   "recipe": "CHF3/N2/O2 Si3N4 etch: CHF3 47, N2 7, O2 23 sccm, 11 mTorr, RF 50 W, ICP 2500 W",
+   "minutes": 1,
+   "thickness_nm": 435,
+   "rate_nm_per_min": 435,
+   "substrate": "SVM PECVD SiN, blanket, 1980 to 1545 nm at the wafer middle",
+   "confidence": "Good",
+   "source": "2026-12-15 Fab Session - Etch Rate Characterization (round 1, 1 min)"
+  }
+ ]
+}

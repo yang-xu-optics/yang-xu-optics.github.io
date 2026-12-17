@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Deposition and etch run-time calculator built on rates logged on tools at the Cornell NanoScale Facility: pick a recipe, see each material’s rate and the selectivity, and get the time for a target thickness or depth.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CNF Fab Bench">
+<meta property="og:description" content="Deposition and etch run-time calculator built on rates logged on tools at the Cornell NanoScale Facility: pick a recipe, see each material’s rate and the selectivity, and get the time for a target thickness or depth.">
+<meta property="og:url" content="https://yang-xu-optics.github.io/cnf-fab-bench/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<script>
+// ?theme=dark|light forces a theme; ?embed drops the page header so the bench can sit inside the site's Tools page.
+(function () {
+  var q = new URLSearchParams(location.search), t = q.get('theme'), r = document.documentElement;
+  if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t);
+  if (q.has('embed')) r.classList.add('embed');
+})();
+</script>
+<title>CNF Fab Bench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: controls on the left, the answer and the rates behind it on the right, the whole log underneath. Tokens follow the Kerr Comb Bench. */
+:root {
+  --bg: #edf1f3; --surface: #ffffff; --surface-2: #f5f7f8; --line: #d8e0e5;
+  --ink: #11181d; --ink-2: #4f5c65; --ink-3: #66737c;
+  --accent: #2a78d6; --accent-ink: #ffffff; --accent-soft: #dfeaf8;
+  --ok: #0c7a53; --ok-soft: #dcf1e8; --warn: #a8491c; --warn-soft: #fbe6dc;
+  --crit: #b3372f; --crit-soft: #f8dedb; --info: #1b5aa6; --info-soft: #dfeaf8;
+  --hold: #5746c4; --hold-soft: #e7e4fa; --mute: #4f5c65; --mute-soft: #e8edf0;
+  --font-display: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+  --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --r: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1215; --surface: #141b20; --surface-2: #1a2329; --line: #26323a;
+    --ink: #e6edf1; --ink-2: #a3b1ba; --ink-3: #8593a0;
+    --accent: #4b97ee; --accent-ink: #06182b; --accent-soft: #152a44;
+    --ok: #2bc58b; --ok-soft: #11302a; --warn: #f0925f; --warn-soft: #3a2114;
+    --crit: #f08a80; --crit-soft: #3d1b18; --info: #8cbcf5; --info-soft: #152a44;
+    --hold: #a69df0; --hold-soft: #262347; --mute: #a3b1ba; --mute-soft: #1f2a31;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1215; --surface: #141b20; --surface-2: #1a2329; --line: #26323a;
+  --ink: #e6edf1; --ink-2: #a3b1ba; --ink-3: #8593a0;
+  --accent: #4b97ee; --accent-ink: #06182b; --accent-soft: #152a44;
+  --ok: #2bc58b; --ok-soft: #11302a; --warn: #f0925f; --warn-soft: #3a2114;
+  --crit: #f08a80; --crit-soft: #3d1b18; --info: #8cbcf5; --info-soft: #152a44;
+  --hold: #a69df0; --hold-soft: #262347; --mute: #a3b1ba; --mute-soft: #1f2a31;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body); }
+.wrap {
+  max-width: 1180px; margin-inline: auto; padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 20px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: 26px; letter-spacing: -0.01em; }
+h2 { font-size: 18px; }
+p { margin: 0; }
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+.top .sub { color: var(--ink-2); max-width: 52ch; }
+.sync { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sync-status { color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+button, select, input { font: inherit; color: inherit; }
+.btn {
+  min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--surface); cursor: pointer; font-weight: 500;
+}
+.btn:hover { border-color: var(--ink-3); }
+.btn[disabled] { opacity: 0.55; cursor: default; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.notice {
+  border: 1px solid var(--line); border-left: 4px solid var(--warn); background: var(--warn-soft);
+  border-radius: 10px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between;
+}
+.notice.crit { border-left-color: var(--crit); background: var(--crit-soft); }
+.notice p { min-width: 0; flex: 1 1 240px; }
+.bench { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 880px) { .bench { grid-template-columns: minmax(0, 1fr); } }
+.calc {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px;
+  display: flex; flex-direction: column; gap: 16px; min-width: 0;
+}
+@media (min-width: 881px) { .calc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); } }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.count { color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.label { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+.control {
+  min-height: 44px; width: 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
+  padding: 0 12px; min-width: 0;
+}
+input.control { font-family: var(--font-data); font-size: 17px; font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 10px; min-width: 0; }
+.row > .grow { flex: 1 1 0; min-width: 0; }
+.unit { flex: 0 0 86px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg); }
+.seg label { position: relative; min-height: 44px; display: grid; place-items: center; text-align: center; padding: 6px 8px; cursor: pointer; font-weight: 500; font-size: 14px; color: var(--ink-2); }
+.seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.seg label:has(input:checked) { background: var(--accent); color: var(--accent-ink); }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -4px; }
+.stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; }
+.stepper .btn { padding: 0; font-size: 20px; line-height: 1; }
+.stepper input { text-align: center; }
+.out { border-top: 1px solid var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.out-kicker { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+.out-big { font-family: var(--font-data); font-weight: 600; font-size: clamp(40px, 12vw, 54px); line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.out-big small { font-size: 0.42em; font-weight: 500; color: var(--ink-2); letter-spacing: 0; margin-left: 6px; }
+.out-sub { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.out-empty { color: var(--ink-2); }
+.basis { font-size: 14px; color: var(--ink-2); }
+.basis b { color: var(--ink); font-family: var(--font-data); font-weight: 600; }
+.recipe { font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+.recipe b { color: var(--ink); font-weight: 600; }
+.mat-name { font-weight: 600; }
+.recipe small { display: block; margin-top: 2px; font-family: var(--font-data); font-size: 12.5px; color: var(--ink-3); }
+.flags { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.flags li { font-size: 13.5px; padding: 8px 10px; border-radius: 8px; background: var(--warn-soft); color: var(--ink); border-left: 3px solid var(--warn); }
+.hist { display: flex; flex-direction: column; gap: 8px; }
+.hist-list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.hist-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 4px 10px; padding: 10px 12px; cursor: pointer; align-items: center; border-top: 1px solid var(--line); }
+.hist-row:first-child { border-top: 0; }
+.hist-row:has(input:checked) { background: var(--accent-soft); }
+.hist-row input { margin: 0; accent-color: var(--accent); width: 16px; height: 16px; }
+.hist-main { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; min-width: 0; }
+.hist-date { font-family: var(--font-data); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.hist-rate { font-family: var(--font-data); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hist-delta { font-family: var(--font-data); font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.hist-delta.big { color: var(--crit); font-weight: 600; }
+.hist-src { grid-column: 2 / -1; font-size: 12.5px; color: var(--ink-3); overflow-wrap: anywhere; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; background: var(--mute-soft); color: var(--mute); }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.crit { background: var(--crit-soft); color: var(--crit); }
+.pill.info { background: var(--info-soft); color: var(--info); }
+.pill.hold { background: var(--hold-soft); color: var(--hold); }
+.board { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ids { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ids .label { margin-right: 4px; }
+.idchip { font-family: var(--font-data); font-weight: 600; font-size: 14px; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px dashed var(--ink-3); background: transparent; cursor: pointer; }
+.idchip:hover { border-style: solid; }
+.idchip.copied { border-style: solid; border-color: var(--ok); color: var(--ok); }
+.tools { display: flex; flex-direction: column; gap: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 13.5px; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card-top { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: flex-start; justify-content: space-between; }
+.sid { font-family: var(--font-data); font-weight: 600; font-size: 16px; overflow-wrap: anywhere; min-width: 0; }
+.kv { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 4px 10px; margin: 0; font-size: 13.5px; }
+.kv dt { color: var(--ink-3); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+.kv dd.num { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+.note { font-size: 12.5px; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 8px; overflow-wrap: anywhere; }
+.empty { border: 1px dashed var(--line); border-radius: var(--r); padding: 18px; color: var(--ink-2); }
+.skel { height: 14px; border-radius: 6px; background: var(--surface-2); }
+.skel + .skel { margin-top: 10px; }
+footer { color: var(--ink-3); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+footer a { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .skel { animation: pulse 1.4s ease-in-out infinite; } }
+@keyframes pulse { 50% { opacity: 0.55; } }
+
+/* ---- public page layout ---- */
+.wrap { max-width: 1180px; }
+.bench { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 880px) { .bench { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 881px) { .calc { position: static; } }
+.result, .all { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.result .out { border-top: 0; padding-top: 0; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th { text-align: left; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; padding: 0 12px 8px 0; white-space: nowrap; }
+td { padding: 8px 12px 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
+td.num { font-family: var(--font-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.proc { min-width: 180px; }
+.legend { font-size: 13px; color: var(--ink-3); }
+.embed body { background: transparent; }
+.embed .wrap { padding: 0 2px 4px; max-width: none; }
+.embed header.top { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>CNF Fab Bench</h1>
+      <p class="sub">Deposition and etch run times from the rates I have logged on tools at the Cornell NanoScale Facility.</p>
+    </div>
+  </header>
+
+  <main class="bench">
+    <section class="calc" aria-labelledby="calc-h">
+      <div class="sec-head">
+        <h2 id="calc-h">Process</h2>
+        <span class="count" id="calc-count"></span>
+      </div>
+
+      <div class="seg" role="radiogroup" aria-label="Kind of process">
+        <label><input type="radio" name="kind" id="kind-dep" value="dep" checked>Deposition</label>
+        <label><input type="radio" name="kind" id="kind-etch" value="etch">Etch</label>
+      </div>
+
+      <div class="field">
+        <label class="label" for="proc" id="proc-label">Process</label>
+        <select class="control" id="proc" disabled><option>Loading…</option></select>
+        <p class="recipe" id="recipe" hidden></p>
+      </div>
+
+      <div class="hist" id="mats" hidden>
+        <span class="label">Etch rates in this recipe · tap what you are etching</span>
+        <div class="hist-list" id="mats-list" role="radiogroup" aria-label="Material to etch"></div>
+      </div>
+
+      <div class="seg" role="radiogroup" aria-label="What to calculate">
+        <label><input type="radio" name="mode" id="mode-time" value="time" checked><span id="mode-time-l">Thickness → time</span></label>
+        <label><input type="radio" name="mode" id="mode-thick" value="thick"><span id="mode-thick-l">Time → thickness</span></label>
+      </div>
+
+      <div class="row" id="row-target">
+        <div class="field grow">
+          <label class="label" for="target" id="target-label">Target thickness</label>
+          <input class="control" id="target" inputmode="decimal" autocomplete="off" placeholder="3.0">
+        </div>
+        <div class="field unit">
+          <label class="label" for="unit">Unit</label>
+          <select class="control" id="unit"><option value="um">µm</option><option value="nm">nm</option></select>
+        </div>
+      </div>
+
+      <div class="field" id="row-dur" hidden>
+        <label class="label" for="dur">Total time (mm:ss or minutes)</label>
+        <input class="control" id="dur" inputmode="text" autocomplete="off" placeholder="48:00">
+      </div>
+
+      <div class="field" id="row-rounds">
+        <label class="label" for="rounds">Rounds (split by cleans)</label>
+        <div class="stepper">
+          <button class="btn" id="rounds-dec" type="button" aria-label="One round fewer">−</button>
+          <input class="control" id="rounds" type="number" min="1" max="12" step="1" value="1" inputmode="numeric">
+          <button class="btn" id="rounds-inc" type="button" aria-label="One round more">+</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="result" aria-labelledby="res-h">
+      <div class="sec-head">
+        <h2 id="res-h">Run time</h2>
+      </div>
+      <div class="out" id="out" aria-live="polite">
+        <div class="skel" style="width:40%"></div><div class="skel" style="width:70%;height:40px"></div><div class="skel" style="width:85%"></div>
+      </div>
+      <div class="hist" id="hist" hidden>
+        <span class="label">Rates on record · tap one to use it</span>
+        <div class="hist-list" id="hist-list" role="radiogroup" aria-label="Rate to use"></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="all" aria-labelledby="all-h">
+    <div class="sec-head">
+      <h2 id="all-h">Every rate in the log</h2>
+      <span class="count" id="all-count"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Kind</th><th scope="col">Process</th><th scope="col">Recipe</th><th scope="col">Tool</th><th scope="col">Rate</th><th scope="col">Logged</th><th scope="col">Basis</th></tr></thead>
+        <tbody id="all-body"><tr><td colspan="7">Loading the rates…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="legend">Good: measured directly on a witness or the wafer. Rough: measured, but the fit or the method was uncertain. Reference: taken from group notes and not re-measured.</p>
+  </section>
+
+  <footer>
+    <span>A personal process log, not official CNF data. Rates drift with chamber condition, so run a witness piece before a long deposition or a timed etch.</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var CONF_TONE = { "Good": "ok", "Rough": "warn", "Reference": "info" };
+  var STALE_DAYS = 60, DRIFT = 0.15;
+  var SNAP = "";
+  var S = { cal: { items: null, err: null } };
+  var ui = { proc: null, recipe: null, mat: null, basis: null, conn: "pending" };
+
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag), k;
+    if (attrs) for (k in attrs) {
+      if (attrs[k] == null || attrs[k] === false) continue;
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function store(k, v) { try { localStorage.setItem("fabbench." + k, v); } catch (e) {} }
+  function recall(k) { try { return localStorage.getItem("fabbench." + k); } catch (e) { return null; } }
+
+  /* ---------- pure helpers ---------- */
+  function num(v) { if (v == null || v === "") return null; var n = typeof v === "number" ? v : parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : null; }
+  function str(v) { return v == null ? "" : String(v).trim(); }
+  function groupKey(title) { return str(title).split(",")[0].trim().toLowerCase(); }
+  function parseDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(str(s)); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+  function daysAgo(s, now) { var d = parseDate(s); if (!d) return null; var t = now || new Date(); var a = new Date(t.getFullYear(), t.getMonth(), t.getDate()); return Math.round((a - d) / 86400000); }
+  function ageText(n) { if (n == null) return "date not recorded"; if (n <= 0) return "today"; if (n === 1) return "yesterday"; return n + " days ago"; }
+  function parseDuration(s) {
+    s = str(s).toLowerCase(); if (!s) return null;
+    var parts = s.split(":");
+    if (parts.length > 1 && parts.every(function (p) { return /^\d+(\.\d+)?$/.test(p.trim()); })) {
+      var v = parts.map(Number);
+      return parts.length === 3 ? v[0] * 60 + v[1] + v[2] / 60 : v[0] + v[1] / 60;
+    }
+    var m = /^(\d+(?:\.\d+)?)\s*(?:m|min|minutes?)?(?:\s*(\d+(?:\.\d+)?)\s*(?:s|sec|seconds?))?$/.exec(s);
+    if (m) return parseFloat(m[1]) + (m[2] ? parseFloat(m[2]) / 60 : 0);
+    return null;
+  }
+  function fmtClock(min) { var t = Math.round(min * 60), m = Math.floor(t / 60), s = t % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
+  function fmtMin(min) { return (Math.round(min * 10) / 10).toFixed(1) + " min"; }
+  function fmtThick(nm, unit) { return unit === "nm" ? Math.round(nm).toLocaleString("en-US") + " nm" : (nm / 1000).toFixed(nm < 1000 ? 3 : 2) + " µm"; }
+  function fmtRate(r) { return (r >= 100 ? Math.round(r) : Math.round(r * 10) / 10) + " nm/min"; }
+
+  function calRow(it) {
+    var p = it.props, minutes = num(p.minutes), thick = num(p.thickness_nm), rate = num(p.rate_nm_per_min);
+    if (rate == null && minutes && thick) rate = thick / minutes;
+    return { id: it.id, title: str(it.title), key: groupKey(it.title), date: str(p.date), tool: str(p.tool), recipe: str(p.recipe),
+      minutes: minutes, thick: thick, rate: rate, substrate: str(p.substrate), metrology: str(p.metrology), conf: str(p.confidence), source: str(p.source) };
+  }
+  function groupCal(items) {
+    var map = {}, order = [];
+    items.forEach(function (r) {
+      if (!r.key) return;
+      if (!map[r.key]) { map[r.key] = { key: r.key, name: r.title.split(",")[0].trim(), rows: [] }; order.push(r.key); }
+      map[r.key].rows.push(r);
+    });
+    var groups = order.map(function (k) { var g = map[k]; g.rows.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }); return g; });
+    groups.sort(function (a, b) { return a.name.localeCompare(b.name); });
+    return groups;
+  }
+  var REMOVAL = /\b(etch|etching|strip|stripping|thinning|descum|polish|cmp|ash|removal)\b/i;
+  function isEtchRow(r) { return REMOVAL.test(r.title); }
+  function materialOf(title) {
+    var t = str(title).split(",")[0].trim(), m = /^(.*?)\s+(?:etch|etching|strip|stripping|thinning|removal)\b/i.exec(t);
+    return (m && m[1] ? m[1] : t).trim();
+  }
+  function noteOf(title) { var t = str(title), i = t.indexOf(","); return i < 0 ? "" : t.slice(i + 1).trim(); }
+  function byDateDesc(a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }
+  function groupEtch(rows) {
+    var names = {};
+    rows.forEach(function (r) {
+      var sp = splitRecipe(r.recipe);
+      r.rname = sp && sp.name ? sp.name : "Recipe not named"; r.rdetail = sp ? sp.detail : "";
+      var k = r.rname.toLowerCase(); if (!names[k]) names[k] = r.rname;
+    });
+    var keys = Object.keys(names);
+    function canon(n) { var k = n.toLowerCase(), best = k; keys.forEach(function (u) { if (u.length > best.length && u.indexOf(k + " ") === 0) best = u; }); return best; }
+    var map = {}, order = [];
+    rows.forEach(function (r) {
+      var ck = canon(r.rname);
+      if (!map[ck]) { map[ck] = { key: ck, name: names[ck], mats: {}, matOrder: [] }; order.push(ck); }
+      var g = map[ck], mname = materialOf(r.title), mk = mname.toLowerCase();
+      if (!g.mats[mk]) { g.mats[mk] = { key: mk, name: mname, rows: [] }; g.matOrder.push(mk); }
+      g.mats[mk].rows.push(r);
+    });
+    return order.map(function (k) {
+      var g = map[k];
+      g.list = g.matOrder.map(function (mk) { var m = g.mats[mk]; m.rows.sort(byDateDesc); m.basis = pickBasis(m.rows); return m; });
+      g.list.sort(function (a, b) { return ((b.basis && b.basis.rate) || 0) - ((a.basis && a.basis.rate) || 0); });
+      return g;
+    }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+  }
+  function pickBasis(rows) {
+    var usable = rows.filter(function (r) { return r.rate > 0; });
+    for (var i = 0; i < usable.length; i++) if (usable[i].conf === "Good") return usable[i];
+    return usable[0] || null;
+  }
+  function compute(mode, rate, thickNm, minutes, rounds) {
+    rounds = Math.max(1, Math.round(rounds || 1));
+    if (!(rate > 0)) return null;
+    if (mode === "time") { if (!(thickNm > 0)) return null; var total = thickNm / rate; return { total: total, perRound: total / rounds, rounds: rounds, thick: thickNm }; }
+    if (!(minutes > 0)) return null;
+    return { total: minutes, perRound: minutes / rounds, rounds: rounds, thick: rate * minutes };
+  }
+  function renderProcs(groups, etch) {
+    var sel = $("proc"), slot = etch ? "recipe" : "proc"; clear(sel);
+    if (!groups.length) { sel.appendChild(el("option", { text: S.cal.items ? (etch ? "No etch rates logged yet" : "No rates logged yet") : (S.cal.err || ui.conn === "none" ? "Not available" : "Loading…") })); sel.disabled = true; return; }
+    sel.disabled = false;
+    if (!ui[slot] || !groups.some(function (g) { return g.key === ui[slot]; })) {
+      var saved = recall(slot);
+      ui[slot] = groups.some(function (g) { return g.key === saved; }) ? saved : groups[0].key; ui.basis = null;
+    }
+    groups.forEach(function (g) { sel.appendChild(el("option", { value: g.key, text: g.name, selected: g.key === ui[slot] })); });
+    sel.value = ui[slot];
+  }
+  function splitRecipe(s) {
+    s = str(s); if (!s) return null;
+    var i = s.indexOf(": "); if (i < 0) i = s.indexOf(",");
+    return i < 0 ? { name: s, detail: "" } : { name: s.slice(0, i).trim(), detail: s.slice(i + 1).trim() };
+  }
+  function renderRecipe(row) {
+    var p = $("recipe"), r = row ? splitRecipe(row.recipe) : null;
+    clear(p);
+    if (!r || !r.name) { p.hidden = true; return; }
+    p.hidden = false;
+    p.appendChild(document.createTextNode("Recipe: "));
+    p.appendChild(el("b", { text: r.name }));
+    if (row.tool) p.appendChild(document.createTextNode(" · " + row.tool));
+    if (r.detail) p.appendChild(el("small", { text: r.detail }));
+  }
+  function renderEtchRecipe(g, row) {
+    var p = $("recipe"), detail = "";
+    clear(p);
+    g.list.forEach(function (m) { m.rows.forEach(function (r) { if (!detail && r.rdetail) detail = r.rdetail; }); });
+    var tool = row && row.tool ? row.tool : "";
+    if (!tool && !detail) { p.hidden = true; return; }
+    p.hidden = false;
+    if (tool) p.appendChild(el("b", { text: tool }));
+    if (detail) p.appendChild(el("small", { text: detail }));
+  }
+  function renderMats(g, mat) {
+    var list = $("mats-list"), ref = mat.basis && mat.basis.rate > 0 ? mat.basis.rate : null;
+    clear(list); $("mats").hidden = false;
+    g.list.forEach(function (m, i) {
+      var b = m.basis, has = !!(b && b.rate > 0), id = "mat-" + i, first = b || m.rows[0];
+      var input = el("input", { type: "radio", name: "mat", id: id, checked: m === mat });
+      input.addEventListener("change", function () { ui.mat = m.key; ui.basis = null; store("mat", m.key); renderCalc(); });
+      var side = m === mat ? el("span", { class: "pill info", text: "Etching" }) : el("span", { class: "hist-delta", text: has && ref ? "selectivity " + (ref / b.rate).toFixed(1) + ":1" : "" });
+      list.appendChild(el("label", { class: "hist-row", for: id }, [
+        input,
+        el("span", { class: "hist-main" }, [el("span", { class: "mat-name", text: m.name }), el("span", { class: "hist-rate", text: has ? fmtRate(b.rate) : "no rate" })]),
+        side,
+        el("span", { class: "hist-src", text: [noteOf(first.title), first.conf, first.date].filter(Boolean).join(" · ") })
+      ]));
+    });
+  }
+  function renderCalc() {
+    var out = $("out"), hist = $("hist"), list = $("hist-list");
+    var etch = $("kind-etch").checked;
+    $("recipe").hidden = true; $("mats").hidden = true;
+    $("proc-label").textContent = etch ? "Etch recipe" : "Process";
+    $("mode-time-l").textContent = etch ? "Depth → time" : "Thickness → time";
+    $("mode-thick-l").textContent = etch ? "Time → depth" : "Time → thickness";
+    $("target-label").textContent = etch ? "Depth to etch" : "Target thickness";
+    $("row-rounds").hidden = etch;
+    var rows = S.cal.items ? S.cal.items.map(calRow) : [];
+    var groups = etch ? groupEtch(rows.filter(isEtchRow)) : groupCal(rows.filter(function (r) { return !isEtchRow(r); }));
+    renderProcs(groups, etch);
+    $("calc-count").textContent = SNAP ? "Snapshot of " + SNAP : "";
+    var mode = $("mode-thick").checked ? "thick" : "time";
+    $("row-target").hidden = mode !== "time"; $("row-dur").hidden = mode !== "thick";
+    if (!S.cal.items) {
+      hist.hidden = true;
+      if (S.cal.err || ui.conn === "none") { clear(out); out.appendChild(el("p", { class: "out-empty", text: "The rates could not be loaded. Reload the page to try again." })); }
+      return;
+    }
+    clear(out);
+    if (!groups.length) { hist.hidden = true; out.appendChild(el("p", { class: "out-empty", text: rows.length ? (etch ? "No etch rates are logged yet." : "No deposition rates are logged yet.") : "No rates are in this snapshot yet." })); return; }
+    var g = groups.filter(function (x) { return x.key === (etch ? ui.recipe : ui.proc); })[0];
+    var mat = null, hrows = etch ? null : g.rows;
+    if (etch) {
+      mat = g.list.filter(function (m) { return m.key === ui.mat; })[0] || g.list[0];
+      if (mat.key !== ui.mat) { ui.mat = mat.key; ui.basis = null; }
+      hrows = mat.rows;
+    }
+    var usable = hrows.filter(function (r) { return r.rate > 0; });
+    var basis = usable.filter(function (r) { return r.id === ui.basis; })[0] || pickBasis(hrows);
+    ui.basis = basis ? basis.id : null;
+    if (etch) { if (basis) mat.basis = basis; renderEtchRecipe(g, basis || hrows[0]); renderMats(g, mat); }
+    else renderRecipe(basis || hrows[0]);
+
+    // history
+    clear(list); hist.hidden = !hrows.length;
+    hrows.forEach(function (r, i) {
+      var prev = null; for (var j = i + 1; j < hrows.length; j++) if (hrows[j].rate > 0) { prev = hrows[j]; break; }
+      var delta = r.rate > 0 && prev ? (r.rate - prev.rate) / prev.rate : null;
+      var deltaTxt = delta == null ? "" : (Math.abs(delta) < 0.0005 ? "no change" : (delta > 0 ? "+" : "−") + Math.abs(delta * 100).toFixed(1) + "%");
+      var input = el("input", { type: "radio", name: "basis", id: "basis-" + r.id, value: r.id, checked: basis && r.id === basis.id, disabled: !(r.rate > 0) });
+      input.addEventListener("change", function () { ui.basis = r.id; renderCalc(); });
+      var meta = [r.tool, r.metrology, r.substrate && "on " + r.substrate].filter(Boolean).join(" · ");
+      list.appendChild(el("label", { class: "hist-row", for: "basis-" + r.id }, [
+        input,
+        el("span", { class: "hist-main" }, [
+          el("span", { class: "hist-date", text: r.date || "no date" }),
+          el("span", { class: "hist-rate", text: r.rate > 0 ? fmtRate(r.rate) : "no rate" }),
+          deltaTxt ? el("span", { class: "hist-delta" + (delta != null && Math.abs(delta) > DRIFT ? " big" : ""), text: deltaTxt }) : null
+        ]),
+        r.conf ? el("span", { class: "pill " + (CONF_TONE[r.conf] || ""), text: r.conf }) : el("span"),
+        el("span", { class: "hist-src", text: [meta, r.source].filter(Boolean).join(" — ") || r.recipe })
+      ]));
+    });
+
+    if (!basis) { out.appendChild(el("p", { class: "out-empty", text: etch ? "No rate is recorded for this material yet." : "No rate is recorded for this process yet, only the recipe." })); return; }
+    var unit = $("unit").value, rounds = etch ? 1 : Math.min(12, Math.max(1, parseInt($("rounds").value, 10) || 1));
+    var tv = num($("target").value), thickNm = tv == null ? null : (unit === "nm" ? tv : tv * 1000);
+    var res = compute(mode, basis.rate, thickNm, parseDuration($("dur").value), rounds);
+    var kickTime = etch ? "Etch time" : (res && res.rounds > 1 ? "Time per round" : "Time to run");
+    var kickThick = etch ? "Expected depth" : "Expected thickness";
+
+    if (!res) {
+      out.appendChild(el("span", { class: "out-kicker", text: mode === "time" ? kickTime : kickThick }));
+      out.appendChild(el("p", { class: "out-empty", text: mode === "time" ? (etch ? "Enter a depth to get the etch time." : "Enter a target thickness to get the run time.") : (etch ? "Enter a time, such as 2:10, to get the expected depth." : "Enter a time, such as 48:00 or 22.5, to get the expected thickness.") }));
+    } else if (mode === "time") {
+      out.appendChild(el("span", { class: "out-kicker", text: kickTime }));
+      var big = el("div", { class: "out-big", text: fmtClock(res.perRound) }); big.appendChild(el("small", { text: "min:s" })); out.appendChild(big);
+      out.appendChild(el("p", { class: "out-sub", text: etch ? fmtMin(res.total) + " for " + fmtThick(res.thick, unit) + " of " + mat.name : (res.rounds > 1 ? res.rounds + " rounds · " + fmtClock(res.total) + " in total (" + fmtMin(res.total) + ") for " + fmtThick(res.thick, unit) : fmtMin(res.total) + " for " + fmtThick(res.thick, unit)) }));
+    } else {
+      out.appendChild(el("span", { class: "out-kicker", text: kickThick }));
+      out.appendChild(el("div", { class: "out-big", text: fmtThick(res.thick, res.thick >= 1000 ? "um" : "nm") }));
+      out.appendChild(el("p", { class: "out-sub", text: etch ? "Of " + mat.name + ", after " + fmtClock(res.total) : "After " + fmtClock(res.total) + " in total" + (res.rounds > 1 ? ", " + res.rounds + " rounds of " + fmtClock(res.perRound) : "") }));
+    }
+    if (etch) g.list.forEach(function (m) {
+      if (m === mat || !(m.basis && m.basis.rate > 0)) return;
+      var sel = (basis.rate / m.basis.rate).toFixed(1) + ":1", gone = res ? m.basis.rate * res.total : 0;
+      out.appendChild(el("p", { class: "out-sub", text: res ? "Also removes about " + fmtThick(gone, gone >= 1000 ? "um" : "nm") + " of " + m.name + " (selectivity " + sel + ")." : "Selectivity over " + m.name + ": " + sel + "." }));
+    });
+
+    var age = daysAgo(basis.date);
+    var bp = el("p", { class: "basis" }, ["Based on ", el("b", { text: fmtRate(basis.rate) }), ", " + (basis.date ? "logged " + basis.date + " (" + ageText(age) + ")" : "date not recorded") + (basis.tool ? ", " + basis.tool : "") + "."]);
+    out.appendChild(bp);
+
+    var flags = [];
+    if (basis.conf === "Reference") flags.push("Reference value from group notes, not measured directly. Confirm it with a witness piece.");
+    if (basis.conf === "Rough") flags.push("Marked rough: the measurement behind this rate was uncertain.");
+    if (age != null && age > STALE_DAYS) flags.push("This rate is " + age + " days old. Rates drift, so check it with a witness piece before a long run.");
+    var rates = usable.map(function (r) { return r.rate; });
+    if (rates.length > 1) {
+      var lo = Math.min.apply(null, rates), hi = Math.max.apply(null, rates);
+      if ((hi - lo) / lo > DRIFT) flags.push("Rates on record for this process range from " + fmtRate(lo) + " to " + fmtRate(hi) + (res && mode === "time" ? ", which is " + fmtClock(res.thick / hi / res.rounds) + " to " + fmtClock(res.thick / lo / res.rounds) + (res.rounds > 1 ? " per round." : ".") : "."));
+    }
+    if (flags.length) out.appendChild(el("ul", { class: "flags" }, flags.map(function (f) { return el("li", { text: f }); })));
+  }
+  function renderTable() {
+    var body = $("all-body"); clear(body);
+    var rows = (S.cal.items || []).map(calRow);
+    rows.sort(function (a, b) {
+      var ka = (isEtchRow(a) ? "1" : "0") + a.title.toLowerCase(), kb = (isEtchRow(b) ? "1" : "0") + b.title.toLowerCase();
+      return ka < kb ? -1 : ka > kb ? 1 : byDateDesc(a, b);
+    });
+    rows.forEach(function (r) {
+      var sp = splitRecipe(r.recipe);
+      body.appendChild(el("tr", null, [
+        el("td", { text: isEtchRow(r) ? "Etch" : "Deposition" }),
+        el("td", { class: "proc", text: r.title }),
+        el("td", { text: sp ? sp.name : "" }),
+        el("td", { text: r.tool }),
+        el("td", { class: "num", text: r.rate > 0 ? fmtRate(r.rate) : "" }),
+        el("td", { class: "num", text: r.date }),
+        el("td", null, [r.conf ? el("span", { class: "pill " + (CONF_TONE[r.conf] || ""), text: r.conf }) : null])
+      ]));
+    });
+    if (!rows.length) body.appendChild(el("tr", null, [el("td", { colspan: "7", text: "No rates are in this snapshot yet." })]));
+    $("all-count").textContent = rows.length + (rows.length === 1 ? " rate" : " rates") + (SNAP ? " · snapshot of " + SNAP : "");
+  }
+  function restoreInputs() {
+    var u = recall("unit"); if (u === "nm" || u === "um") $("unit").value = u;
+    var t = recall("target"); if (t) $("target").value = t;
+    var d = recall("dur"); if (d) $("dur").value = d;
+    var r = parseInt(recall("rounds"), 10); if (r >= 1 && r <= 12) $("rounds").value = r;
+    if (recall("mode") === "thick") $("mode-thick").checked = true;
+    if (recall("kind") === "etch") $("kind-etch").checked = true;
+    ui.mat = recall("mat");
+  }
+  function wire() {
+    $("proc").addEventListener("change", function () { var slot = $("kind-etch").checked ? "recipe" : "proc"; ui[slot] = this.value; ui.basis = null; if (slot === "recipe") ui.mat = null; store(slot, this.value); renderCalc(); });
+    ["kind-dep", "kind-etch"].forEach(function (id) { $(id).addEventListener("change", function () { store("kind", $("kind-etch").checked ? "etch" : "dep"); ui.basis = null; renderCalc(); }); });
+    ["target", "dur"].forEach(function (id) { $(id).addEventListener("input", function () { store(id, this.value); renderCalc(); }); });
+    $("unit").addEventListener("change", function () { store("unit", this.value); renderCalc(); });
+    $("rounds").addEventListener("input", function () { store("rounds", this.value); renderCalc(); });
+    function step(d) { var r = $("rounds"), v = Math.min(12, Math.max(1, (parseInt(r.value, 10) || 1) + d)); r.value = v; store("rounds", String(v)); renderCalc(); }
+    $("rounds-dec").addEventListener("click", function () { step(-1); });
+    $("rounds-inc").addEventListener("click", function () { step(1); });
+    ["mode-time", "mode-thick"].forEach(function (id) { $(id).addEventListener("change", function () { store("mode", $("mode-thick").checked ? "thick" : "time"); renderCalc(); }); });
+  }
+  function start() {
+    restoreInputs(); wire(); renderCalc();
+    fetch("rates.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) {
+      var rows = d && Array.isArray(d.rates) ? d.rates : [];
+      S.cal.items = rows.map(function (r, i) { return { id: "r" + i, title: r.process, props: r }; });
+      S.cal.err = null; SNAP = d && d.snapshot ? String(d.snapshot) : "";
+      renderCalc(); renderTable();
+    }).catch(function () {
+      S.cal.err = { code: "load" }; renderCalc();
+      var body = $("all-body"); clear(body);
+      body.appendChild(el("tr", null, [el("td", { colspan: "7", text: "The rates could not be loaded. Reload the page to try again." })]));
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+# yang-xu-optics.github.io
+
+Personal website of Yang Xu, served by GitHub Pages at <https://yang-xu-optics.github.io>.
+GitHub builds the site with Jekyll on every push to `master`; there is no build step to run yourself.
+
+## Editing content
+
+Most content lives in small data files, so updates rarely need HTML:
+
+| What | File |
+| --- | --- |
+| News on the home page | `_data/news.yml` (Markdown links allowed) |
+| Home-page introduction | `index.html` (the two `<p class="lead">` paragraphs and the front matter) |
+| Biography | `about.md` |
+| Education, awards, service | `_data/profile.yml` |
+| Research directions | `_data/research.yml` |
+| Publications | `_data/publications.yml` |
+| Talks | `_data/talks.yml` |
+| Teaching and students | `_data/teaching.yml` |
+| Tools | `_data/tools.yml` |
+| Header menu | `_data/navigation.yml` |
+| Name, email, social links, CV path | `_config.yml` → `author` |
+
+Replace `files/Yang_Xu_CV.pdf` to update the CV, and `images/ID.png` to change the portrait.
+
+## Layout
+
+- `_layouts/` — page templates (`home`, `page`, `about`, `default`)
+- `_includes/` — header navigation, `<head>` and footer
+- `assets/css/site.css` — all styles
+- `assets/js/visuals.js` — the animated home-page background and the research/tool card figures
+- `kerr-comb-bench/` — the Kerr Comb Bench simulator (a standalone page; `/tools/kerr-comb-bench/` embeds it)
+- `cnf-fab-bench/` — the CNF Fab Bench calculator (a standalone page; `/tools/cnf-fab-bench/` embeds it). Its numbers come from `cnf-fab-bench/rates.json`; replace that file to update them
+
+## Custom domain
+
+Internal links are root-relative, so moving to a custom domain only needs:
+
+1. a file named `CNAME` at the repository root containing the domain (e.g. `yangxu.org`),
+2. `url:` in `_config.yml` set to the new address,
+3. the domain entered under the repository's Settings → Pages, plus the DNS records GitHub lists there.
+
+## Previewing locally
+
+```bash
+bundle install
+bundle exec jekyll serve
+# open http://localhost:4000
+```
