@@ -566,7 +566,75 @@
     };
   }
 
-  var SCENES = { timegate: timegate, programmable: programmable, comb: comb, spdc: spdc, learning: learning };
+  /* ---------- A timed, partial etch into a film stack ---------- */
+
+  function etch(ctx, w, h) {
+    var b = cardBox(w, h);
+    var x0 = b.x0 + b.W * 0.07, x1 = b.x1 - b.W * 0.13, W = x1 - x0;
+    var top = b.y0 + b.H * 0.34;
+    var hMask = b.H * 0.075, hSiN = b.H * 0.27, hOx = b.H * 0.12, hSi = b.H * 0.1;
+    var n = 4, pitch = W / (n * 2 + 1);            // n masked lines between n + 1 openings
+    var T = 9, RUN = 0.6, FULL = 166;              // loop length (s), etching share, etch time shown (s)
+    var ions = [];
+    for (var i = 0; i < 30; i++) ions.push({ x: Math.random(), y: Math.random(), v: 0.55 + Math.random() * 0.6 });
+    function clock(s) { var m = Math.floor(s / 60), r = Math.floor(s % 60); return m + ':' + (r < 10 ? '0' : '') + r; }
+    return function frame(dt, t) {
+      ctx.clearRect(0, 0, w, h);
+      var p = (t % T) / T;
+      var prog = clamp(p / RUN, 0, 1);
+      var on = p < RUN ? 1 : 0;
+      var a = p > 0.92 ? (1 - p) / 0.08 : (p < 0.04 ? p / 0.04 : 1);   // fade across the loop restart
+      var d = prog * hSiN * 0.6;                    // a slab is left: the etch is timed, not cleared
+      var mask = hMask * (1 - 0.3 * prog);          // the mask thins too, more slowly
+      var ySiN = top + hMask, yOx = ySiN + hSiN, ySi = yOx + hOx;
+
+      // plasma above the wafer while the etch runs
+      if (on) {
+        var g = ctx.createLinearGradient(0, b.y0, 0, top);
+        g.addColorStop(0, rgba(VIOLET, 0)); g.addColorStop(1, rgba(VIOLET, 0.16 * a));
+        ctx.fillStyle = g; ctx.fillRect(x0, b.y0, W, top - b.y0);
+      }
+      // substrate, buried oxide, then the nitride slab
+      ctx.fillStyle = rgba(BLUE, 0.06 * a); ctx.fillRect(x0, ySi, W, hSi);
+      ctx.fillStyle = rgba(BLUE, 0.14 * a); ctx.fillRect(x0, yOx, W, hOx);
+      ctx.fillStyle = rgba(BLUE, 0.36 * a); ctx.fillRect(x0, ySiN + d, W, hSiN - d);
+      // ridges under the mask, and the mask itself
+      for (var k = 0; k < n; k++) {
+        var rx = x0 + (2 * k + 1) * pitch;
+        ctx.fillStyle = rgba(BLUE, 0.36 * a); ctx.fillRect(rx, ySiN, pitch, d + 0.5);
+        ctx.fillStyle = rgba(WARM, 0.62 * a); ctx.fillRect(rx, ySiN - mask, pitch, mask);
+      }
+      ctx.strokeStyle = rgba(BLUE, 0.5 * a); ctx.lineWidth = 1;
+      line(ctx, x0, yOx + 0.5, x1, yOx + 0.5);
+      line(ctx, x0, ySi + 0.5, x1, ySi + 0.5);
+
+      // ions falling into the openings
+      if (on) {
+        ctx.strokeStyle = rgba(VIOLET, 0.55 * a); ctx.lineWidth = 1;
+        for (var j = 0; j < ions.length; j++) {
+          var q = ions[j];
+          q.y += q.v * dt * 1.4; if (q.y > 1) { q.y = 0; q.x = Math.random(); }
+          var ix = x0 + q.x * W, cell = Math.floor((ix - x0) / pitch);
+          var floor = (cell % 2 === 1 && cell < 2 * n) ? ySiN - mask : ySiN + d;
+          var iy = b.y0 + q.y * (floor - b.y0);
+          line(ctx, ix, Math.max(b.y0, iy - 7), ix, iy);
+        }
+      }
+      // depth gauge and readout
+      var gx = x1 + 12;
+      ctx.strokeStyle = rgba(WARM, 0.8 * a); ctx.lineWidth = 1;
+      line(ctx, gx, ySiN, gx, ySiN + Math.max(d, 1));
+      line(ctx, gx - 3, ySiN + 0.5, gx + 3, ySiN + 0.5);
+      line(ctx, gx - 3, ySiN + d + 0.5, gx + 3, ySiN + d + 0.5);
+      label(ctx, 'depth', gx + 8, ySiN + d / 2 + 4, WARM, 0.75 * a);
+      label(ctx, 'mask', x0, ySiN - hMask - 8, WARM, 0.7 * a);
+      label(ctx, 'SiN', x0 + 6, yOx - 7, BLUE, 0.75 * a);
+      label(ctx, 'oxide', x0 + 6, ySi - 6, BLUE, 0.55 * a);
+      label(ctx, (on ? 'etch ' : 'stop ') + clock(prog * FULL), x1, b.y0 + 12, BLUE, 0.65 * a, 'right');
+    };
+  }
+
+  var SCENES = { timegate: timegate, programmable: programmable, comb: comb, spdc: spdc, learning: learning, etch: etch };
 
   /* ---------- Mounting ---------- */
 

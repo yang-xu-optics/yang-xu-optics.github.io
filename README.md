@@ -30,6 +30,7 @@ Replace `files/Yang_Xu_CV.pdf` to update the CV, and `images/ID.png` to change t
 - `assets/css/site.css` — all styles
 - `assets/js/visuals.js` — the animated home-page background and the research/tool card figures
 - `kerr-comb-bench/` — the Kerr Comb Bench simulator (a standalone page; `/tools/kerr-comb-bench/` embeds it)
+- `cnf-fab-bench/` — the CNF Fab Bench calculator (a standalone page; `/tools/cnf-fab-bench/` embeds it). Its numbers come from `cnf-fab-bench/rates.json`; replace that file to update them
 
 ## Custom domain
 
