@@ -56,3 +56,4 @@ exclude:
   - .bundle
   - .sass-cache
   - node_modules
+  - local/private   # the readable working copy of the private page (git-ignored): never part of the built site
