@@ -1,5 +1,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{%- if page.noindex %}
+<meta name="robots" content="noindex, nofollow">
+{%- endif %}
 <title>{% if page.title and page.layout != "home" %}{{ page.title }} — {% endif %}{{ site.title }}</title>
 {% seo title=false %}
 <meta name="theme-color" content="#0a1119">

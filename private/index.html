@@ -1,0 +1,47 @@
+---
+layout: page
+title: Private
+permalink: /private/
+wide: true
+eyebrow: Restricted
+lede: This page is stored encrypted. Enter the passphrase to open it; it is decrypted here, in your browser.
+description: A private page.
+sitemap: false
+noindex: true
+---
+<section class="vault" id="vault-gate" data-site="{{ site.title | escape }}">
+  <p id="vault-status" class="vault-status" role="status" aria-live="polite"></p>
+  <p id="vault-fallback" class="vault-status vault-late">This page needs a current browser with JavaScript switched on.</p>
+  <noscript><p class="vault-status is-error">This page needs JavaScript.</p></noscript>
+  {%- comment %} The form only exists once the script that handles it is running, so it can never be sent anywhere. {% endcomment %}
+  <template id="vault-form-template">
+    <form class="vault-form" id="vault-form" autocomplete="on">
+      <input class="vault-user" type="text" name="username" autocomplete="username" value="private" readonly tabindex="-1" aria-hidden="true">
+      <label for="vault-pass">Passphrase</label>
+      <div class="vault-row">
+        <input id="vault-pass" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+        <button class="btn" type="submit" id="vault-unlock">Unlock</button>
+      </div>
+      <div class="vault-options">
+        <label><input type="checkbox" id="vault-show"> Show</label>
+        <label title="This browser then opens the page without asking, until you press Lock"><input type="checkbox" id="vault-remember"> Remember on this device</label>
+      </div>
+    </form>
+  </template>
+</section>
+
+<section class="vault" id="vault-open" hidden>
+  <div class="vault-stage" id="vault-stage">
+    <div class="vault-bar">
+      <span class="vault-bar-title" id="vault-bar-title"></span>
+      <code class="eq" id="vault-note" hidden></code>
+      <span class="vault-actions">
+        <button type="button" class="btn ghost" id="vault-max" aria-pressed="false">Full window</button>
+        <button type="button" class="btn ghost" id="vault-lock" title="Close the page and forget the passphrase on this device">Lock</button>
+      </span>
+    </div>
+    {%- comment %} The decrypted page is put here, in a frame, once the passphrase fits. {% endcomment %}
+  </div>
+</section>
+
+<script src="{{ '/private/vault.js' | relative_url }}" defer></script>
