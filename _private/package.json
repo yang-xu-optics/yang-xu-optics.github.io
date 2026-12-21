@@ -1,0 +1,12 @@
+{
+  "name": "widget-copy",
+  "private": true,
+  "type": "module",
+  "description": "Source of the page at /private/. See NOTICE.md.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

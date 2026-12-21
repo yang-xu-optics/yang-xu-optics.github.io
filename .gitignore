@@ -18,3 +18,7 @@ vendor/
 # Jekyll caches
 .jekyll-cache/
 .jekyll-metadata
+
+# Build output of the page at /private/ (the served copy is private/app/)
+_private/dist/
+_private/preview/

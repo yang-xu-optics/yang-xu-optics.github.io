@@ -32,27 +32,15 @@ Replace `files/Yang_Xu_CV.pdf` to update the CV, and `images/ID.png` to change t
 - `kerr-comb-bench/` — the Kerr Comb Bench simulator (a standalone page; `/tools/kerr-comb-bench/` embeds it)
 - `cnf-fab-bench/` — the CNF Fab Bench calculator (a standalone page; `/tools/cnf-fab-bench/` embeds it). Its numbers come from `cnf-fab-bench/rates.json`; replace that file to update them
 
-## Private page
+## Unlisted page
 
-`/private/` is a page that only the site's owner can open. Its content is in this repository only in encrypted form, in `private/vault.bin`, and is decrypted in the browser once the passphrase is entered. The page is not linked from the site, is left out of the sitemap, and asks search engines not to index it.
+`/private/` shows an interactive 3D model of programmable on-chip nonlinear photonics, in English and Simplified Chinese (`?lang=zh`). It opens for anyone who has the address, but it is not linked from the site, is left out of the sitemap, and asks search engines not to index it.
 
-- `private/index.html` — the passphrase form, and the frame the page is shown in
-- `private/vault.js` — downloads `vault.bin` and decrypts it in the browser (AES-256-GCM, with a key made from the passphrase by PBKDF2)
-- `_private/vault.mjs` — makes `vault.bin` from a working folder, and the folder from `vault.bin` (Node 18 or newer, no packages needed)
+- `private/index.html`, `private/page.js` — the page and the frame the model is shown in; options in the address go on to the model (`/private/?lang=zh&mode=colors`)
+- `private/app/` — the model itself, as built; do not edit by hand
+- `_private/` — its source: an untouched copy of Ryotatsu Yanagimoto's original page, the Chinese text (`zh.js`) and the build script. `_private/NOTICE.md` says where it comes from, what was changed and how to rebuild it
 
-The passphrase is not stored anywhere in the repository and cannot be recovered from it. Since the encrypted file is public, the passphrase is the only protection: keep it long and random (`node _private/vault.mjs passphrase` prints a good one). Anyone who has it can open the page, and earlier versions of the file stay in the Git history under the passphrase they were made with.
-
-To change the page or its passphrase:
-
-```bash
-node _private/vault.mjs unpack   # private/vault.bin → local/private/ (asks for the passphrase)
-# edit: local/private/NOTICE.md says what is in the folder and how to rebuild the page
-node _private/vault.mjs pack     # local/private/ → private/vault.bin (same passphrase, or a new one)
-```
-
-Then commit `private/vault.bin`. `local/` is git-ignored, and `local/private/` is also left out of local Jekyll builds, so the readable copy stays on your computer. Packing with the same passphrase leaves browsers that ticked “Remember on this device” signed in; a new passphrase makes every browser ask again.
-
-The content of `private/vault.bin` is not covered by this repository's licence.
+The model's code and text are not covered by this repository's licence; see `_private/NOTICE.md`.
 
 ## Custom domain
 
