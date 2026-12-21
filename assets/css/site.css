@@ -179,27 +179,13 @@ a { color: inherit; }
 .bench-frame { display: block; width: 100%; height: 1400px; border: 0; background: transparent; color-scheme: dark; }
 
 /* ---------- Private page ---------- */
-.vault [hidden], .vault[hidden] { display: none !important; }
-.vault button.btn { font-family: inherit; cursor: pointer; }
-.vault button.btn:disabled { opacity: .55; cursor: default; }
-.vault-form { display: grid; gap: .7rem; max-width: 30rem; }
-.vault-form > label { font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.vault-user { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; }
-.vault-row { display: flex; gap: .6rem; }
-.vault-row input { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .16); border-radius: 8px; padding: .55rem .8rem; }
-.vault-row input:focus-visible { outline-offset: 0; }
-.vault-options { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; color: var(--muted); font-size: .9rem; }
-.vault-options label { display: inline-flex; align-items: center; gap: .45rem; cursor: pointer; }
-.vault-options input { accent-color: var(--accent); }
-.vault-status { min-height: 1.6em; margin-top: 1rem; color: var(--muted); font-size: .95rem; }
-.vault-status.is-error { color: var(--warm); }
-.vault-late { animation: vault-late 0s 4s both; }
-@keyframes vault-late { from { visibility: hidden; } to { visibility: visible; } }
+.vault-status { margin: 1rem; color: var(--muted); font-size: .95rem; }
 .vault-stage { display: flex; flex-direction: column; height: clamp(540px, calc(100vh - 88px), 1040px); height: clamp(540px, calc(100dvh - 88px), 1040px); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg); scroll-margin-top: 76px; }
 .vault-bar { flex: none; display: flex; align-items: center; gap: .75rem; padding: .5rem .6rem .5rem .75rem; border-bottom: 1px solid var(--line); background: var(--card); }
 .vault-bar .btn { padding: .35rem .8rem; font-size: .85rem; white-space: nowrap; }
 .vault-bar .eq { min-width: 0; border: 0; background: none; padding: 0; }
 .vault-bar-title { display: none; min-width: 0; font-family: var(--serif); font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vault button.btn { font-family: inherit; cursor: pointer; }
 .vault-actions { flex: none; display: flex; gap: .5rem; margin-left: auto; }
 .vault-frame { flex: 1; min-height: 0; display: block; width: 100%; border: 0; background: var(--bg); color-scheme: dark; }
 .vault-stage.is-max { position: fixed; inset: 0; z-index: 50; height: auto; border: 0; border-radius: 0; }

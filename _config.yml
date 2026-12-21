@@ -56,4 +56,11 @@ exclude:
   - .bundle
   - .sass-cache
   - node_modules
-  - local/private   # the readable working copy of the private page (git-ignored): never part of the built site
+  - local             # git-ignored scratch folder: never part of the built site
+
+# The unlisted page's model (private/app/) is a plain HTML file: keep it out of the sitemap too
+defaults:
+  - scope:
+      path: "private/app"
+    values:
+      sitemap: false
