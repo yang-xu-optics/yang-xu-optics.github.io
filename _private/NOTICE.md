@@ -13,8 +13,11 @@ files the site serves, which are committed in `private/app/`.
 - Copied from commit `030eb2b838f5969c8a1122606b1b247266c80562` (2026-10-20,
   “Link to the author's homepage; keep the beam splitter's label in view”).
 - `upstream/` holds the files of that commit's `docs/` folder that the live page uses, byte for byte:
-  `index.html`, `css/`, `js-8a5a943e/`, `data-1b6df661/`, `vendor/three-0.186.1/`, plus the repository's
-  `README.md`. Left out: the superseded `js-9976ff1e/`, `.nojekyll`, `serve.py`, `View-locally.bat`.
+  `index.html`, `css/`, `js-8a5a943e/`, `data-1b6df661/`, plus the repository's `README.md`. Left out: the
+  superseded `js-9976ff1e/`, `.nojekyll`, `serve.py`, `View-locally.bat`.
+- `upstream/vendor/three-0.186.1/` holds three.js r186. Its files come from the npm package `three@0.186.1`,
+  not from the original's `docs/` folder: the 14 scripts that the page loads, in the package's folder
+  structure, and the package's `LICENSE`.
 - The page shows the experiments of R. Yanagimoto et al., “Programmable on-chip nonlinear photonics”,
   Nature 649, 330–337 (2026), https://doi.org/10.1038/s41586-025-09620-9 .
 
@@ -25,8 +28,7 @@ files the site serves, which are committed in `private/app/`.
   to arrange.
 - The paper's data panels in `upstream/data-1b6df661/paper/` are published under CC BY 4.0 (see the
   original README).
-- `upstream/vendor/three-0.186.1/` is three.js r186, MIT licence (its `LICENSE` file is kept; the files were
-  checked against the npm package `three@0.186.1`).
+- `upstream/vendor/three-0.186.1/` is three.js r186, MIT licence (its `LICENSE` file is kept).
 
 ## What was changed
 
