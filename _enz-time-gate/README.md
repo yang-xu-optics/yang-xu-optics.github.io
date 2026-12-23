@@ -28,6 +28,14 @@ Commit both folders. The page has no other dependency at run time than the web f
 
 Address options: `?view=bench|how|gate|image|twist|move|net|try`, `&step=1…7` (with `how`), `&quality=low`, `&motion=off`, `&labels=off`.
 
+## When you change a shader
+
+GLSL leaves some results open: `pow` of a negative number, `smoothstep` with its edges the wrong way round, `normalize`
+of a vector without length. Software renderers return something harmless. Real graphics cards may return “not a number”,
+and the glow spreads one such pixel over the whole window: the picture flickers. Values from the vertex shader can lie
+slightly outside of their range at the edge of a triangle, so clamp them first. `finite()` in `src/gfx/stage.js` is only
+the safety net.
+
 ## Measured and modelled
 
 Charts and numbers marked “measured” come from the papers. Everything marked “model” is computed in the browser by a

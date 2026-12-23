@@ -36,7 +36,7 @@ export class BenchScene {
 
     // screens above the two cameras, and a few more that only some views use
     const scr = this.screens = { A: P.screen(4.3, 'violet', 'Ordinary camera', 'infrared, 1550 nm'), B: P.screen(4.3, 'green', 'Behind the time gate', 'green, 517 nm'), O: P.screen(4.3, 'grey', 'The object', 'what is really there'), C: P.screen(4.3, 'violet', '', ''), D: P.screen(4.3, 'green', '', ''), N: P.screen(4.3, 'cyan', 'After the small network', 'running in your browser') };
-    for (const q of Object.values(scr)) { root.add(q, q.cone); q.visible = q.cone.visible = false; } this.placeScreens();
+    for (const q of Object.values(scr)) { root.add(q, q.cone); q.visible = q.cone.visible = false; q.born = 0; q.lit = Infinity; } this.placeScreens();
 
     // light
     const V = (x, z) => new Vector3(x, H, z), O = V(0, 0), g = this.guides = new Group(), add = m => { g.add(m); return m; }; root.add(g); const cS = '#ff4a2a', cG = COL.gate, cF = COL.green;
@@ -63,7 +63,7 @@ export class BenchScene {
     // wavefronts of the twisted beam (drawn as a standing ribbon so that the eye can follow the turn)
     const hx = this.helix = [new Helix({ a: V(G.xPh + .25, 0), b: V(G.xSc - .95, 0), r0: .95, r1: .95, lambda: .62, color: '#ff5a3c', power: .62 }), new Helix({ a: O.clone().addScaledVector(at(1, G.aS).setY(0), .3), b: at(G.rCM - .1, G.aS), r0: .06, r1: .62, lambda: .62 / 3, color: COL.green, power: .5, seg: 44 })]; for (const h of hx) { root.add(h.mesh); h.mesh.visible = false; }
 
-    this.twins = new Twins(stage.scene, [...Object.values(tr).map(t => t.mesh), ...g.children, ...Object.values(scr).map(q => q.plane), ...hx.map(h => h.mesh), this.paths.mesh, this.fog.mesh]);
+    this.twins = new Twins(stage.scene, [...Object.values(tr).map(t => t.mesh), ...g.children, ...Object.values(scr).map(q => q.plane), hx[1].mesh, this.paths.mesh, this.fog.mesh]); // the ribbon near the edge of the table has no mirror image: it would run into the legend
 
     // boxes that can be clicked
     this.pick = []; const box = (name, w, h, d, dx = 0, dy = -.2) => { const m = new Mesh(new P.BoxGeo(w, h, d), new MeshBasicMaterial({ visible: false })); m.position.set(dx, dy, 0); m.userData.part = name; parts[name].add(m); this.pick.push(m); };
@@ -75,15 +75,19 @@ export class BenchScene {
   // what: { A: { p: [x, y, z], ry, s, t: [title, sub], from }, … }; screens that are not named disappear
   placeScreens(what = LAYOUT.two) {
     const cm = at(G.rCM + 1.1, G.aS), src = { A: new Vector3(G.xIR + 1.3, H + .85, 0), B: new Vector3(cm.x, H + .7, cm.z), O: new Vector3(G.xObj, H + 1.35, 0) }; this.layout = what;
-    for (const [k, q] of Object.entries(this.screens)) { const w = what[k]; q.visible = q.cone.visible = !!w; if (!w) continue; q.position.set(...w.p); q.rotation.set(w.rx ?? 0, w.ry ?? 0, 0); q.scale.setScalar(w.s ?? 1); if (w.t) q.label(...w.t); q.tagScale(w.k); const from = w.from === null ? null : src[w.from ?? k]; if (from) q.link(from, this.root); else q.cone.visible = false; }
+    for (const [k, q] of Object.entries(this.screens)) { const w = what[k]; if (w && !q.visible) q.born = performance.now(); q.visible = q.cone.visible = !!w; if (!w) continue; q.position.set(...w.p); q.rotation.set(w.rx ?? 0, w.ry ?? 0, 0); q.scale.setScalar(w.s ?? 1); if (w.t) q.label(...w.t); q.tagScale(w.k); const from = w.from === null ? null : src[w.from ?? k]; if (from) q.link(from, this.root); else q.cone.visible = false; }
   }
+  // A new view: frames and titles fade in at their new place, each picture as soon as there is a new one. Without this the
+  // pictures of the last view would show up under the new titles until the wave model has answered.
+  arrive() { const now = performance.now(); for (const q of Object.values(this.screens)) { q.born = now; q.lit = Infinity; q.u.uTex.value = q.u.uTex2.value = this.blank; } }
+  fill(q, tex) { q.u.uTex.value = tex; if (q.lit === Infinity) q.lit = performance.now(); }
   // gate delay in fs: moves the stage and the gate pulses
   setDelay(tau) {
     this.tau = tau; const x = stageX(tau), c = this.parts.stage.carriage; c.position.x = x - this.parts.stage.position.x; const tr = this.trains, s1 = toBS + x - G.xL, s2 = s1 + G.zRet - G.zBS, s3 = s2 + x - G.xM3;
     tr.g1.u.uWin.value.set(0, x - G.xL); tr.g2.mesh.position.x = tr.g3.mesh.position.x = x; tr.g2.s0 = s1; tr.g3.s0 = s2; tr.g3.u.uWin.value.set(0, x - G.xM3); tr.g4.s0 = s3 + G.rM3; tr.f1.s0 = tr.f2.s0 = G.sFilm + tau * K;
     const [a, b, d] = this.gGate, V = (x, z) => new Vector3(x, H, z); a.u.B.value.copy(V(x, G.zBS)); b.u.A.value.copy(V(x, G.zBS)); b.u.B.value.copy(V(x, G.zRet)); d.u.A.value.copy(V(x, G.zRet)); this.moved = true; this._overlap();
   }
-  setSample(kind) { this.sample = kind; const tw = kind === 'phase'; this.parts.chart.visible = !tw; this.parts.phase.visible = tw; for (const h of this.helix) h.mesh.visible = tw; this.trains.s2.u.uObjX.value = tw ? G.xPh : G.xObj; for (const [k, g] of [['A', .84], ['B', .7], ['C', .9], ['D', .78]]) this.screens[k].u.uGain.value = tw ? g : 1; /* the ring is an even band of light: shown a little darker, or it would burn out */ this.stage.shadows(); }
+  setSample(kind) { const tw = kind === 'phase'; if (tw && this.sample !== kind) this.wound = performance.now(); this.sample = kind; this.parts.chart.visible = !tw; this.parts.phase.visible = tw; for (const h of this.helix) h.mesh.visible = tw; this.trains.s2.u.uObjX.value = tw ? G.xPh : G.xObj; for (const [k, g] of [['A', .84], ['B', .7], ['C', .9], ['D', .78]]) this.screens[k].u.uGain.value = tw ? g : 1; /* the ring is an even band of light: shown a little darker, or it would burn out */ this.stage.shadows(); }
   // point above a part where its name is pinned
   anchor(name, out = new Vector3()) { const p = this.parts[name], t = TOP[name] ?? [0, 1.4, 0]; return out.set(t[0], t[1], t[2]).applyAxisAngle(Y, p.rotation.y).add(p.position); }
   setScatterer(kind) {
@@ -96,10 +100,10 @@ export class BenchScene {
   _overlap() { const s = scatOf(this.scat ?? 'none', this.sample === 'phase'); let a = 0, n = 0; const d = times.map(t => s.diff ? arrival(t, s.mean) : 0), sp = times.reduce((q, t) => q + pulseI(t), 0), sd = d.reduce((q, x) => q + x, 0) || 1; for (let i = 0; i < SLICES; i++) { const g = gateW(times[i] - this.tau, PULSE); a += g * (pulseI(times[i]) + d[i] * s.diff * sp / sd); n += gateW(times[i], PULSE) * pulseI(times[i]); } this.signal = a / n; }
   // pictures from the wave model
   put(k, t) { this.tx ??= {}; this.tx[k]?.dispose(); return (this.tx[k] = t); }
-  show(k, data, n) { this.screens[k].u.uTex.value = this.put('scr' + k, tex2(data, n)); }
+  show(k, data, n) { this.fill(this.screens[k], this.put('scr' + k, tex2(data, n))); }
   setImages(m) {
     const tr = this.trains;
-    if (m.obj) { const t = this.put('obj', tex2(m.obj, m.n)); tr.s2.u.uObj.value = t; this.screens.O.u.uTex.value = t; }
+    if (m.obj) { const t = this.put('obj', tex2(m.obj, m.n)); tr.s2.u.uObj.value = t; this.fill(this.screens.O, t); }
     if (m.slices) { tr.s2.u.uSl.value = this.put('sl', tex3(m.slices, m.ns, SLICES)); this.build = m.build; this.nb = m.ns; this.bt = this.put('build', tex2(new Uint8Array(m.ns * m.ns), m.ns)); this.bi = -1; this.screens.A.u.uTex2.value = this.bt; }
     if (m.direct) this.show('A', m.direct, m.n);
     if (m.gated) { this.show('B', m.gated, m.n); tr.f1.u.uObj.value = tr.f2.u.uObj.value = this.tx.scrB; }
@@ -120,10 +124,11 @@ export class BenchScene {
     // the scatterer
     if (tank.visible) { this.fog.set(x - s0, s1 - s0, st.camera.position, time); this.fog.u.uA.value *= this.haze ?? 1; this.paths.u.uT.value = x - s0; tank.beads.material.emissiveIntensity = 1.4 * this.fog.u.uA.value; }
     for (const d of ['d600', 'd1500']) if (this.parts[d].visible) { const q = x - this.parts[d].position.x; this.parts[d].glow.value = q < -.4 ? .05 : .05 + 2.6 * smooth(-.4, .1, q) * Math.exp(-Math.max(0, q) * .55); }
-    this.dust.u.uT.value = time; for (const h of this.helix) h.u.uT.value = time * .55;
+    this.dust.u.uT.value = time; const now = performance.now(), wind = smooth(0, 700, now - (this.wound ?? 0)); for (const h of this.helix) { h.u.uT.value = time * .55; h.u.uP.value = h.power * wind; }
     // The screens keep the last picture until new light arrives; then they go dark and fill up again. The ordinary
     // camera shows what it has added up so far: a clean picture at first, soon swamped by the late light.
     const sA = this.screens.A.u, sB = this.screens.B.u, tA = (T - G.sFilm - G.xIR) / K, tB = (r - G.rCM) / K; if (this.expose && has) { this.collect(tA); sA.uMix.value = tA > -150 && tA < 1650 ? 1 : 0; sA.uOn.value = tA < -150 ? 1 - smooth(-700, -200, tA) : smooth(-130, 40, tA); sB.uOn.value = tB < -120 ? 1 - smooth(-700, -200, tB) : smooth(-100, 60, tB); } else { sA.uMix.value = 0; sA.uOn.value = sB.uOn.value = 1; }
+    for (const [k, q] of Object.entries(this.screens)) { q.u.uIn.value = smooth(0, 450, now - q.born); const lit = smooth(0, 400, now - q.lit); q.u.uOn.value = k === 'A' || k === 'B' ? q.u.uOn.value * lit : lit; }
     sA.uFlash.value = .9 * Math.exp(-((tA / 160) ** 2)); sB.uFlash.value = 1.6 * Math.exp(-((tB / 160) ** 2)) * amp;
   }
   // called by every view that shows the bench, after the clock has been set

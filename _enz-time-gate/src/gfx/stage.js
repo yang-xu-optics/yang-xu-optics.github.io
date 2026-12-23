@@ -13,16 +13,21 @@ export const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
+// A pixel that is not a number, or infinite, would be smeared over the whole window by the glow and flash. No shader here
+// should make one, but graphics cards differ in what they do at the limits: such a pixel counts as black. The test looks at
+// the bits, because a compiler may drop a comparison that is only true for a number that is none.
+const FINITE = /* glsl */`vec4 finite(vec4 c){ return any(equal(floatBitsToUint(c) & uvec4(0x7f800000u), uvec4(0x7f800000u))) ? vec4(0.) : c; }`;
+
 // last step of every frame: exposure curve, a slight darkening of the corners, dithering against banding
 const FINAL = {
   uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uFade: { value: 1 }, uExposure: { value: 1.18 }, uAspect: { value: 1 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
   fragmentShader: /* glsl */`
-    varying vec2 vUv; uniform sampler2D tDiffuse; uniform float uTime, uFade, uExposure, uAspect;
+    varying vec2 vUv; uniform sampler2D tDiffuse; uniform float uTime, uFade, uExposure, uAspect; ${FINITE}
     float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     vec3 srgb(vec3 c){ return mix(1.055 * pow(max(c, vec3(0.)), vec3(1. / 2.4)) - .055, 12.92 * c, step(c, vec3(.0031308))); }
     void main(){
-      vec3 c = texture2D(tDiffuse, vUv).rgb * uExposure;
+      vec3 c = finite(texture2D(tDiffuse, vUv)).rgb * uExposure;
       // each channel saturates on its own: bright beams burn out to a white core, their halo keeps its colour
       c = 1. - exp(-c * (1. + .25 * c));
       vec2 d = (vUv - .5) * vec2(min(uAspect, 1.4), 1.); c *= 1. - .55 * smoothstep(.32, .95, length(d));
@@ -69,7 +74,7 @@ export class Stage {
 
     this.composer = new EffectComposer(r, new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: low ? 0 : this.dprMax > 1.6 ? 2 : 4 }));
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.bloom = new UnrealBloomPass(new Vector2(4, 4), .62, .72, .82); this.composer.addPass(this.bloom);
+    this.bloom = new UnrealBloomPass(new Vector2(4, 4), .62, .72, .82); this.composer.addPass(this.bloom); const hp = this.bloom.materialHighPassFilter, tex = 'texture2D( tDiffuse, vUv )'; if (!hp.fragmentShader.includes(tex)) throw new Error('bloom shader has changed'); hp.fragmentShader = hp.fragmentShader.replace('void main()', FINITE + '\nvoid main()').replace(tex, `finite( ${tex} )`);
     this.final = new ShaderPass(FINAL); this.composer.addPass(this.final);
 
     const c = this.controls = new OrbitControls(this.camera, canvas); c.enableDamping = true; c.dampingFactor = .07; c.enablePan = false; c.minDistance = 5; c.maxDistance = 70; c.maxPolarAngle = 1.5; c.minPolarAngle = .12; c.rotateSpeed = .62; c.zoomSpeed = .7;
@@ -77,11 +82,14 @@ export class Stage {
     this.pose = null; this.move = null; this.t = 0; this.fade = 1; this.margin = { l: 0, r: 0, t: 0, b: 0 }; this.size(4, 4);
   }
   size(w, h) {
-    this.w = w; this.h = h; const r = this.renderer; r.setPixelRatio(this.dpr); r.setSize(w, h, false); this.composer.setPixelRatio(this.dpr); this.composer.setSize(w, h); const b = Math.min(1, this.dpr); this.bloom.setSize(w * b, h * b); /* the glow is as wide on a fine display as on a coarse one, and costs no more */
+    this.w = w; this.h = h; this._pixels();
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.back.material.uniforms.uA.value = w / h; this.final.uniforms.uAspect.value = w / h;
     if (this.pose && !this.user) this.goto(this.pose, 0);
   }
-  setDpr(d) { if (Math.abs(d - this.dpr) < .01) return; this.dpr = d; this.size(this.w, this.h); }
+  // the resolution alone; the camera stays where it is
+  setDpr(d) { if (Math.abs(d - this.dpr) < .01) return; this.dpr = d; this._pixels(); }
+  // This empties the canvas: a new picture has to be drawn before the browser shows the next frame, or it flashes black.
+  _pixels() { const { w, h, dpr, renderer: r } = this, b = Math.min(1, dpr); r.setPixelRatio(dpr); r.setSize(w, h, false); this.composer.setPixelRatio(dpr); this.composer.setSize(w, h); this.bloom.setSize(w * b, h * b); /* the glow is as wide on a fine display as on a coarse one, and costs no more */ }
 
   // A pose is a direction to look from (az, el) and either a point with half extents (at, ex, ey) or a list of points
   // (fit) that have to stay in the picture. The distance follows from the shape of the window and from the margins that
