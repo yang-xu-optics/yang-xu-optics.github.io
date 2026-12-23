@@ -15,6 +15,8 @@ package-lock.json
 # Ignore the vendor file and bundle for alternative installation
 vendor/
 .bundle/
+# ... but not the three.js files that the page at /private/ is built from (see _private/NOTICE.md)
+!_private/upstream/vendor/
 # Jekyll caches
 .jekyll-cache/
 .jekyll-metadata
