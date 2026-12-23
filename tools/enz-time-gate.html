@@ -1,0 +1,75 @@
+---
+layout: page
+title: ENZ Time-Gate Bench
+permalink: /tools/enz-time-gate/
+wide: true
+back:
+  url: /tools/
+  label: All tools
+eyebrow: Interactive 3D model
+lede: Fog, tissue and cloudy water scramble a picture, but a few photons still come straight through, and they arrive first. Follow a femtosecond pulse across the optical table, see how a film thinner than the wavelength of light picks those photons out, and how a neural network restores the rest of the picture.
+description: An interactive 3D tour of two papers. A femtosecond time gate in an epsilon-near-zero film recovers images and twisted light from static and moving scatterers, and the neural network DeepTimeGate restores the full field of view.
+image: /enz-time-gate/assets/poster.jpg
+---
+<section class="vault">
+  <div class="vault-stage" id="model-stage">
+    <div class="vault-bar">
+      <span class="vault-bar-title">ENZ Time-Gate Bench</span>
+      <code class="eq"><span class="eq-more">P ∝ E<sub>gate</sub>² E<sub>signal</sub>&nbsp; ·&nbsp; </span>3 × 1550 nm → 517 nm</code>
+      <span class="vault-actions">
+        <button type="button" class="btn ghost" id="model-max" aria-pressed="false">Full window</button>
+      </span>
+    </div>
+    {%- comment %} The model is a page of its own (enz-time-gate/, built from _enz-time-gate/); the script below hands it the options in this page's address. {% endcomment %}
+    <iframe class="vault-frame" id="model-frame" title="ENZ Time-Gate Bench, interactive 3D model" data-src="{{ '/enz-time-gate/' | relative_url }}"></iframe>
+    <noscript><p class="vault-status">The 3D model needs JavaScript. The two papers are listed below.</p></noscript>
+  </div>
+</section>
+
+<section class="block model-papers" aria-label="The two papers">
+  <h2 class="section-heading">The two papers</h2>
+  <ol class="pub-list">
+    {%- for group in site.data.publications %}
+    {%- for p in group.papers %}
+    {%- if p.url contains "s41467-026-71039-1" or p.url contains "s41377-026-02375-6" %}
+    <li class="pub">
+      <span class="pub-year">{{ p.year }}</span>
+      <div class="pub-body">
+        <div class="pub-title"><a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a></div>
+        <div class="pub-authors">{{ p.authors | replace: "Yang Xu", '<span class="me">Yang Xu</span>' }}</div>
+        <div class="pub-meta"><span class="venue">{{ p.venue }}</span><span class="details">{{ p.details }}</span></div>
+      </div>
+    </li>
+    {%- endif %}
+    {%- endfor %}
+    {%- endfor %}
+  </ol>
+</section>
+
+<script>
+// Options in this page's address go on to the model (?view=gate), the view chosen there comes back into the address,
+// and the frame can take the whole window. On a phone it does so from the start.
+(function () {
+  var stage = document.getElementById('model-stage'), frame = document.getElementById('model-frame'), btn = document.getElementById('model-max');
+  function full(on) {
+    stage.classList.toggle('is-max', on);
+    document.documentElement.classList.toggle('vault-max', on);
+    btn.textContent = on ? 'Exit full window' : 'Full window';
+    btn.setAttribute('aria-pressed', String(on));
+  }
+  function exit() { if (stage.classList.contains('is-max')) full(false); }
+  btn.addEventListener('click', function () { full(!stage.classList.contains('is-max')); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') exit(); });
+  window.addEventListener('message', function (e) {
+    if (e.source !== frame.contentWindow || !e.data) return;
+    if (e.data.enzExit) exit();
+    if (e.data.enzView) {
+      var u = new URL(location.href);
+      u.searchParams.set('view', e.data.enzView);
+      history.replaceState(null, '', u);
+    }
+  });
+  frame.src = frame.dataset.src + location.search;
+  if (matchMedia('(max-width: 720px), (max-height: 560px)').matches) full(true);
+})();
+</script>

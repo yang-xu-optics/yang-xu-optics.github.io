@@ -1,5 +1,16 @@
 # Cards on the Tools page. `fig` picks the animated visual in assets/js/visuals.js.
 
+- title: ENZ Time-Gate Bench
+  tag: Interactive 3D model
+  fig: timegate
+  url: /tools/enz-time-gate/
+  summary: >-
+    See through scattering with a film thinner than the wavelength of light.
+    Follow a femtosecond pulse across a 3D optical table, drag the time gate,
+    twist and shake the light, draw your own picture, and let a small neural
+    network restore it. A tour of two papers, in Nature Communications and in
+    Light: Science & Applications.
+
 - title: Kerr Comb Bench
   tag: Interactive simulator
   fig: comb

@@ -30,6 +30,7 @@ Replace `files/Yang_Xu_CV.pdf` to update the CV, and `images/ID.png` to change t
 - `assets/css/site.css` — all styles
 - `assets/js/visuals.js` — the animated home-page background and the research/tool card figures
 - `kerr-comb-bench/` — the Kerr Comb Bench simulator (a standalone page; `/tools/kerr-comb-bench/` embeds it)
+- `enz-time-gate/` — the ENZ Time-Gate Bench, a 3D model of two papers (a standalone page; `/tools/enz-time-gate/` embeds it). It is build output: edit `_enz-time-gate/` instead and run `npm install && node build.mjs` there; `_enz-time-gate/README.md` has the details and the licences of the paper figures
 - `cnf-fab-bench/` — the CNF Fab Bench calculator (a standalone page; `/tools/cnf-fab-bench/` embeds it). Its numbers come from `cnf-fab-bench/rates.json`; replace that file to update them
 
 ## Unlisted page

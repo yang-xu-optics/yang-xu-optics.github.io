@@ -1,0 +1,16 @@
+{
+  "name": "enz-time-gate-bench",
+  "private": true,
+  "type": "module",
+  "description": "ENZ Time-Gate Bench: interactive 3D explainer served at /enz-time-gate/",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch"
+  },
+  "dependencies": {
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ENZ Time-Gate Bench: seeing through scattering with a femtosecond gate</title>
+<meta name="description" content="Interactive 3D bench for two papers: a femtosecond time gate in an epsilon-near-zero film that recovers images from scattered light, and DeepTimeGate, the neural network that restores the full field of view.">
+<meta name="theme-color" content="#05080d">
+<link rel="canonical" href="https://yang-xu-optics.github.io/tools/enz-time-gate/">
+<meta property="og:title" content="ENZ Time-Gate Bench">
+<meta property="og:description" content="See through scattering with a film thinner than the wavelength of light. An interactive 3D tour of two papers.">
+<meta property="og:image" content="https://yang-xu-optics.github.io/enz-time-gate/assets/poster.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1119'/%3E%3Cpath d='M4 16h9' stroke='%23ff5a36' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='14' y='6' width='3.4' height='20' rx='1.4' fill='%2338d6c4'/%3E%3Cpath d='M19 16l9-5M19 16l9 5' stroke='%233dff6e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="app/app.css?v=%BUILD%">
+</head>
+<body>
+<div id="app">
+  <main id="stage" aria-label="3D view of the experiment">
+    <canvas id="gl" aria-label="Interactive 3D view. Drag to look around."></canvas>
+    <svg id="leads" aria-hidden="true"></svg>
+    <div id="labels"></div>
+    <div class="tl"><span id="badge" class="badge model"></span><div id="hud" class="hud"></div></div>
+    <div class="tr"><div class="btns"><button type="button" id="b-labels" aria-pressed="true">Labels</button><button type="button" id="b-motion" aria-pressed="true">Motion</button><button type="button" id="b-reset" aria-label="Reset view">Reset<span class="x"> view</span></button></div></div>
+    <div class="bl" id="legend" aria-label="Colours"></div>
+    <span class="hint">Drag to look around. Click a part to learn about it.</span>
+    <div id="story" hidden></div>
+    <div id="cover"><div class="spin"></div><p>Setting up the optical table…</p></div>
+  </main>
+  <aside id="panel" aria-label="Explanations and controls"></aside>
+</div>
+<dialog id="dlg" aria-label="Figure in the paper"></dialog>
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;background:#05080d;color:#eaf1ff;font:16px system-ui;padding:2rem;text-align:center">This page needs JavaScript. The two papers are open access: doi.org/10.1038/s41467-026-71039-1 and doi.org/10.1038/s41377-026-02375-6.</p></noscript>
+<script type="module" src="app/main.js?v=%BUILD%"></script>
+</body>
+</html>
