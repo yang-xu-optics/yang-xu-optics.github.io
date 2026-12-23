@@ -21,6 +21,9 @@
       venue: "Light: Science & Applications"
       year: 2026
       url: https://doi.org/10.1038/s41377-026-02375-6
+  tool:
+    label: Try the ENZ Time-Gate Bench
+    url: /tools/enz-time-gate/
 
 - title: Programmable nonlinear photonics
   tag: Light-programmed waveguides
